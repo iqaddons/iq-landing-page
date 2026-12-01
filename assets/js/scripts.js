@@ -26,125 +26,108 @@
       });
     });
 
-    /* ── Features Carousel (page-based 3×2 grid) ── */
+    /* ── Features grid: filters + tiles rendered from assets/js/features.js ── */
     (function() {
-      const track = document.getElementById("featTrack");
-      const viewport = document.getElementById("featCarousel");
-      const prevBtn = document.getElementById("featPrev");
-      const nextBtn = document.getElementById("featNext");
-      const dotsContainer = document.getElementById("featDots");
-      if (!track || !viewport) return;
+      const grid = document.getElementById("featGrid");
+      const tabs = Array.from(document.querySelectorAll(".feat-tab"));
+      const unlock = document.getElementById("featUnlock");
+      const features = window.IQ_FEATURES || [];
+      if (!grid || !tabs.length || !features.length) return;
 
-      const originalSlides = Array.from(track.querySelectorAll(".carousel-slide"));
-      let currentIndex = 0;
-      let autoTimer;
-
-      function getPerPage() {
-        const w = window.innerWidth;
-        if (w <= 520) return 1;
-        if (w <= 768) return 4;
-        return 6;
-      }
-
-      function buildPages() {
-        const perPage = getPerPage();
-        track.innerHTML = "";
-        const numPages = Math.ceil(originalSlides.length / perPage);
-        for (let i = 0; i < numPages; i++) {
-          const page = document.createElement("div");
-          page.className = "carousel-page";
-          for (let j = i * perPage; j < Math.min((i + 1) * perPage, originalSlides.length); j++) {
-            page.appendChild(originalSlides[j]);
-          }
-          track.appendChild(page);
-        }
-      }
-
-      function getMaxIndex() {
-        return Math.max(0, track.querySelectorAll(".carousel-page").length - 1);
-      }
-
-      function buildDots() {
-        dotsContainer.innerHTML = "";
-        const max = getMaxIndex();
-        for (let i = 0; i <= max; i++) {
-          const dot = document.createElement("button");
-          dot.className = "carousel-dot" + (i === currentIndex ? " active" : "");
-          dot.setAttribute("aria-label", "Go to page " + (i + 1));
-          dot.addEventListener("click", () => goTo(i));
-          dotsContainer.appendChild(dot);
-        }
-      }
-
-      function updateButtons() {
-        const max = getMaxIndex();
-        prevBtn.disabled = currentIndex <= 0;
-        nextBtn.disabled = currentIndex >= max;
-      }
-
-      function updateDots() {
-        const dots = dotsContainer.querySelectorAll(".carousel-dot");
-        dots.forEach((d, i) => d.classList.toggle("active", i === currentIndex));
-      }
-
-      function goTo(index) {
-        const max = getMaxIndex();
-        currentIndex = Math.max(0, Math.min(index, max));
-
-        const gap = 14;
-        const pageWidth = viewport.offsetWidth;
-        const offset = currentIndex * (pageWidth + gap);
-
-        track.style.transform = "translateX(-" + offset + "px)";
-        updateButtons();
-        updateDots();
-        resetAuto();
-      }
-
+      const order = ["supplies", "build", "boss", "trackers", "general", "supporter"];
+      const labels = { supplies: "Supplies", build: "Build", boss: "Boss", trackers: "Trackers", general: "General", supporter: "Supporter" };
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-      function resetAuto() {
-        if (reduceMotion) return;
-        clearInterval(autoTimer);
-        autoTimer = setInterval(() => {
-          if (currentIndex >= getMaxIndex()) {
-            goTo(0);
-          } else {
-            goTo(currentIndex + 1);
-          }
-        }, 6000);
+      const sorted = features
+        .map((f, i) => ({ ...f, i }))
+        .sort((a, b) => (order.indexOf(a.category) - order.indexOf(b.category)) || (a.i - b.i));
+
+      function tile(f, n) {
+        const id = "feat-tip-" + f.i;
+        const badge = f.isSupporter ? '<span class="feat-badge gold">Supporter</span>'
+          : f.isNew ? '<span class="feat-badge new">New</span>' : "";
+        return '<li class="feat-tile' + (f.isSupporter ? " is-supporter" : "") + '" style="--d:' + Math.min(n, 24) * 18 + 'ms">' +
+          '<button type="button" class="feat-btn" aria-describedby="' + id + '">' +
+            '<svg class="li" width="18" height="18" aria-hidden="true"><use href="#li-' + esc(f.icon) + '" /></svg>' +
+            '<span class="feat-name">' + esc(f.name) + "</span>" + badge +
+          "</button>" +
+          '<span class="feat-tip" role="tooltip" id="' + id + '">' + esc(f.description) +
+            '<span class="sr-only"> (' + labels[f.category] + ")</span></span>" +
+        "</li>";
       }
 
-      prevBtn.addEventListener("click", () => goTo(currentIndex - 1));
-      nextBtn.addEventListener("click", () => goTo(currentIndex + 1));
+      let current = "all";
+      let renderId = 0;
+      function render(filter, animate) {
+        const id = ++renderId;
+        const list = filter === "all" ? sorted : sorted.filter(f => f.category === filter);
+        const swap = () => {
+          if (id !== renderId) return; // a newer filter was picked meanwhile
+          const from = grid.offsetHeight;
+          grid.innerHTML = list.map(tile).join("");
+          // Animate the height change so the page below does not jump
+          if (animate && !reduceMotion) {
+            const to = grid.offsetHeight;
+            grid.style.height = from + "px";
+            grid.offsetHeight; // reflow
+            grid.style.height = to + "px";
+            clearTimeout(grid._h);
+            grid._h = setTimeout(() => { grid.style.height = ""; }, 320);
+          }
+          grid.classList.remove("is-leaving");
+          unlock.hidden = filter !== "supporter";
+          if (animate && !reduceMotion) {
+            grid.classList.add("is-entering");
+            requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.remove("is-entering")));
+          }
+        };
+        if (animate && !reduceMotion) {
+          grid.classList.add("is-leaving");
+          setTimeout(swap, 160);
+        } else swap();
+      }
 
-      // Swipe support
-      let startX = 0;
-      let dragging = false;
-      viewport.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; dragging = true; }, { passive: true });
-      viewport.addEventListener("touchend", (e) => {
-        if (!dragging) return;
-        dragging = false;
-        const diff = e.changedTouches[0].clientX - startX;
-        if (Math.abs(diff) > 40) {
-          diff < 0 ? goTo(currentIndex + 1) : goTo(currentIndex - 1);
-        }
+      function select(tab, focus) {
+        tabs.forEach(t => {
+          const on = t === tab;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+        });
+        if (focus) tab.focus();
+        tab.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+        const filter = tab.dataset.filter;
+        if (filter !== current) { current = filter; render(filter, true); }
+      }
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => select(tab, false));
+        tab.addEventListener("keydown", e => {
+          let j = null;
+          if (e.key === "ArrowRight") j = (i + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") j = 0;
+          else if (e.key === "End") j = tabs.length - 1;
+          if (j !== null) { e.preventDefault(); select(tabs[j], true); }
+        });
       });
 
-      // Pause auto on hover
-      viewport.addEventListener("mouseenter", () => clearInterval(autoTimer));
-      viewport.addEventListener("mouseleave", resetAuto);
+      // Tap (touch) toggles the description; hover/focus are handled in CSS
+      grid.addEventListener("click", e => {
+        const li = e.target.closest(".feat-tile");
+        if (!li) return;
+        const open = !li.classList.contains("is-open");
+        grid.querySelectorAll(".feat-tile.is-open").forEach(t => t.classList.remove("is-open"));
+        li.classList.toggle("is-open", open);
+      });
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".feat-tile")) grid.querySelectorAll(".feat-tile.is-open").forEach(t => t.classList.remove("is-open"));
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") grid.querySelectorAll(".feat-tile.is-open").forEach(t => t.classList.remove("is-open"));
+      });
 
-      function init() {
-        buildPages();
-        const max = getMaxIndex();
-        if (currentIndex > max) currentIndex = max;
-        buildDots();
-        goTo(currentIndex);
-      }
-
-      window.addEventListener("resize", init);
-      init();
+      render("all", false);
     })();
 
     /* ── Hero clip player: plays short gameplay clips in random order ── */
