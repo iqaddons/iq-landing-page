@@ -57,7 +57,9 @@
         "</li>";
       }
 
-      let current = "all";
+      // Starts on whichever tab is marked aria-selected="true" in index.html
+      const initial = tabs.find(t => t.getAttribute("aria-selected") === "true") || tabs[0];
+      let current = initial.dataset.filter;
       let renderId = 0;
       function render(filter, animate) {
         const id = ++renderId;
@@ -127,7 +129,7 @@
         if (e.key === "Escape") grid.querySelectorAll(".feat-tile.is-open").forEach(t => t.classList.remove("is-open"));
       });
 
-      render("all", false);
+      render(current, false);
     })();
 
     /* ── Hero clip player: plays short gameplay clips in random order ── */
