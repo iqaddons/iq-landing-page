@@ -101,7 +101,10 @@
         resetAuto();
       }
 
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
       function resetAuto() {
+        if (reduceMotion) return;
         clearInterval(autoTimer);
         autoTimer = setInterval(() => {
           if (currentIndex >= getMaxIndex()) {
@@ -144,27 +147,66 @@
       init();
     })();
 
+    /* ── Hero clip player: plays short gameplay clips in random order ── */
     (function() {
-      const videos = document.querySelectorAll(".preview-video");
-      if (videos.length < 2) return;
+      const player = document.getElementById("clipPlayer");
+      if (!player) return;
 
-      let current = 0;
+      const base = player.dataset.base || "";
+      const clips = (player.dataset.clips || "").split(",").filter(Boolean).map(n => base + n + ".mp4");
+      const [a, b] = player.querySelectorAll("video");
+      if (!clips.length || !a || !b) return;
 
-      function switchVideo() {
-        const next = (current + 1) % videos.length;
-        videos[current].classList.remove("active");
-        videos[current].pause();
-        videos[next].classList.add("active");
-        videos[next].currentTime = 0;
-        videos[next].play();
-        current = next;
+      // Shuffled queue that never repeats the same clip twice in a row
+      let queue = [];
+      let last = null;
+      function nextClip() {
+        if (!queue.length) {
+          queue = clips.slice().sort(() => Math.random() - 0.5);
+          if (queue[0] === last && queue.length > 1) queue.push(queue.shift());
+        }
+        last = queue.shift();
+        return last;
       }
 
-      // Remove loop so 'ended' fires, then switch on end
-      videos.forEach(v => {
+      let current = a;
+      let standby = b;
+
+      function play(video) {
+        video.play().catch(() => {});
+      }
+
+      // Load the next clip in the hidden video, after the fade-out has finished
+      function prepareStandby() {
+        setTimeout(() => {
+          standby.src = nextClip();
+          standby.preload = "auto";
+          standby.load();
+        }, 1100);
+      }
+
+      function swap() {
+        standby.currentTime = 0;
+        play(standby);
+        standby.classList.add("active");
+        current.classList.remove("active");
+        [current, standby] = [standby, current];
+        prepareStandby();
+      }
+
+      [a, b].forEach(v => {
         v.loop = false;
-        v.addEventListener("ended", switchVideo);
+        v.addEventListener("ended", () => { if (v === current) swap(); });
       });
 
-      videos[0].play();
+      current.src = nextClip();
+      play(current);
+      prepareStandby();
+
+      // Save CPU/battery: pause while the hero is off screen
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(entries => {
+          entries.forEach(e => (e.isIntersecting ? play(current) : current.pause()));
+        }).observe(player);
+      }
     })();
