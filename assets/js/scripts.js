@@ -153,7 +153,7 @@
       if (!player) return;
 
       const base = player.dataset.base || "";
-      const clips = (player.dataset.clips || "").split(",").filter(Boolean).map(n => base + n + ".mp4");
+      const clips = (player.dataset.clips || "").split(",").filter(Boolean).map(n => base + n + ".mp4" + (player.dataset.ver ? "?v=" + player.dataset.ver : ""));
       const [a, b] = player.querySelectorAll("video");
       if (!clips.length || !a || !b) return;
 
@@ -169,6 +169,7 @@
         return last;
       }
 
+      let failures = 0;
       let current = a;
       let standby = b;
 
@@ -197,6 +198,12 @@
       [a, b].forEach(v => {
         v.loop = false;
         v.addEventListener("ended", () => { if (v === current) swap(); });
+        // A clip that fails to load is skipped instead of freezing the player
+        v.addEventListener("playing", () => { failures = 0; });
+        v.addEventListener("error", () => {
+          if (++failures > clips.length) return; // everything failing (offline?): give up quietly
+          if (v === current) { swap(); } else { standby.src = nextClip(); standby.load(); }
+        });
       });
 
       current.src = nextClip();
