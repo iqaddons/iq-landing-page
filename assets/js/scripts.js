@@ -138,20 +138,29 @@
       if (!player) return;
 
       const base = player.dataset.base || "";
-      const clips = (player.dataset.clips || "").split(",").filter(Boolean).map(n => base + n + ".mp4" + (player.dataset.ver ? "?v=" + player.dataset.ver : ""));
+      // Clip groups are separated by "|" in data-clips; the player alternates between
+      // groups (one clip from each in turn) and shuffles inside each group.
+      const ver = player.dataset.ver ? "?v=" + player.dataset.ver : "";
+      const groups = (player.dataset.clips || "").split("|")
+        .map(g => g.split(",").map(n => n.trim()).filter(Boolean).map(n => base + n + ".mp4" + ver))
+        .filter(g => g.length);
+      const clips = groups.flat();
       const [a, b] = player.querySelectorAll("video");
       if (!clips.length || !a || !b) return;
 
-      // Shuffled queue that never repeats the same clip twice in a row
-      let queue = [];
-      let last = null;
+      // One shuffled queue per group, never repeating the same clip twice in a row
+      const queues = groups.map(() => []);
+      const lastOf = groups.map(() => null);
+      let turn = Math.floor(Math.random() * groups.length);
       function nextClip() {
-        if (!queue.length) {
-          queue = clips.slice().sort(() => Math.random() - 0.5);
-          if (queue[0] === last && queue.length > 1) queue.push(queue.shift());
+        const g = turn;
+        turn = (turn + 1) % groups.length;
+        if (!queues[g].length) {
+          queues[g] = groups[g].slice().sort(() => Math.random() - 0.5);
+          if (queues[g][0] === lastOf[g] && queues[g].length > 1) queues[g].push(queues[g].shift());
         }
-        last = queue.shift();
-        return last;
+        lastOf[g] = queues[g].shift();
+        return lastOf[g];
       }
 
       let failures = 0;
