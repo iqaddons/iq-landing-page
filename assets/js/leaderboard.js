@@ -11,7 +11,11 @@
     { id: "monthly", label: "Monthly", color: "#B58CFF" },
     { id: "lifetime", label: "Lifetime", color: "#FFD700" }
   ];
-  var PHASES = ["Supplies", "Build", "Eaten", "Stun", "DPS", "Boss", "Skip"];
+  // API key and label, in run order. phasesMs is an object keyed by these API names.
+  var PHASES = [
+    ["SUPPLIES", "Supplies"], ["BUILD", "Build"], ["EATEN", "Eaten"], ["STUN", "Stun"],
+    ["DPS", "DPS"], ["SKIP", "Skip"], ["BOSS", "Boss"]
+  ];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -41,24 +45,30 @@
   }
 
   function partyNames(e) {
-    return (e.party || []).map(function (p) { return p.name; }).join(", ");
+    return (e.party || []).map(function (p) { return p.name || "?"; }).join(", ");
   }
 
-  /* ── mock data ── */
+  /* ── mock data: exactly the shape of GET /leaderboard and GET /records (vps/iq-runs records.ts toEntry) ── */
   function mockEntries(n) {
     var names = ["DarkJota", "IQSupporter", "Kuudrazz", "Nyx", "Foxy", "Wren", "Taro", "Mika"];
     var out = [];
     for (var i = 0; i < n; i++) {
       var ms = 49800 + i * 1450 + (i % 3) * 210;
-      var party = [0, 1, 2, 3].map(function (k) { return { uuid: "u" + i + k, name: names[(i + k) % names.length] }; });
-      var at = 0;
-      var phases = PHASES.map(function (_, k) { return 6000 + ((i * 37 + k * 211) % 3000); });
+      var party = [0, 1, 2, 3].map(function (k) {
+        return { uuid: "0000000" + i + "-0000-4000-8000-00000000000" + k, name: names[(i + k) % names.length] };
+      });
+      // Object keyed by phase, summing to the official time (BOSS takes the rest).
+      var phasesMs = {}, used = 0;
+      PHASES.forEach(function (ph, k) {
+        var v = k === PHASES.length - 1 ? ms - used : 3000 + ((i * 37 + k * 211) % 3000);
+        phasesMs[ph[0]] = v; used += v;
+      });
       out.push({
         rank: i + 1, runId: 1000 + i, officialMs: ms, endedAt: Date.now() - (i + 1) * 3600 * 1000 * 5,
-        status: i % 4 === 3 ? "UNVERIFIED" : "VERIFIED", test: false, verifiedBy: ["x"],
-        party: party, phasesMs: phases,
-        supplies: party.slice(0, 3).map(function (p, k) { return { uuid: p.uuid, name: p.name, atMs: 4000 + k * 1200 }; }),
-        fresh: party.slice(0, 2).map(function (p, k) { return { uuid: p.uuid, name: p.name, atMs: 9000 + k * 900, buildProgress: 61 + k * 4 }; })
+        status: i % 4 === 3 ? "UNVERIFIED" : "VERIFIED", test: false, verifiedBy: i % 4 === 3 ? 1 : 3,
+        party: party, phasesMs: phasesMs,
+        supplies: party.slice(0, 3).map(function (p, k) { return { uuid: k === 2 ? null : p.uuid, name: p.name, atMs: 4000 + k * 1200 }; }),
+        fresh: party.slice(0, 2).map(function (p, k) { return { uuid: null, name: p.name, atMs: 9000 + k * 900, buildProgress: 61 + k * 4 }; })
       });
     }
     return out;
@@ -68,7 +78,8 @@
       setTimeout(function () {
         if (path.indexOf("/records") === 0) {
           var recs = {};
-          CATS.forEach(function (c, i) { recs[c.id] = mockEntries(1)[0]; recs[c.id].officialMs = 50900 - i * 700; });
+          CATS.forEach(function (c, i) { var e = mockEntries(1)[0]; e.officialMs = 50900 - i * 700; e.phasesMs.BOSS -= i * 700; recs[c.id] = e; });
+          recs.daily = null; // an empty category is null
           resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ generatedAt: Date.now(), records: recs }); } });
         } else {
           var p = /period=(\w+)/.exec(path);
@@ -87,17 +98,19 @@
     var box = el("div", "lb-detail");
     var h = el("h4", null, "Splits");
     box.appendChild(h);
-    (e.phasesMs || []).forEach(function (ms, i) {
+    var p = e.phasesMs || {};
+    PHASES.forEach(function (ph) {
+      if (typeof p[ph[0]] !== "number") return;
       var line = el("div", "lb-line");
-      line.appendChild(el("b", null, PHASES[i] || ("Phase " + (i + 1))));
-      line.appendChild(el("span", null, fmtTime(ms)));
+      line.appendChild(el("b", null, ph[1]));
+      line.appendChild(el("span", null, fmtTime(p[ph[0]])));
       box.appendChild(line);
     });
     if (e.supplies && e.supplies.length) {
       box.appendChild(el("h4", null, "Supplies"));
       e.supplies.forEach(function (s) {
         var line = el("div", "lb-line");
-        line.appendChild(el("b", null, s.name));
+        line.appendChild(el("b", null, s.name || "?"));
         line.appendChild(el("span", null, fmtTime(s.atMs)));
         box.appendChild(line);
       });
@@ -106,7 +119,7 @@
       box.appendChild(el("h4", null, "Fresh"));
       e.fresh.forEach(function (f) {
         var line = el("div", "lb-line");
-        line.appendChild(el("b", null, f.name));
+        line.appendChild(el("b", null, f.name || "?"));
         line.appendChild(el("span", null, fmtTime(f.atMs) + (f.buildProgress != null ? " · build " + f.buildProgress + "%" : "")));
         box.appendChild(line);
       });

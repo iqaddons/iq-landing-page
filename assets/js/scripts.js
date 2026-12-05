@@ -1,4 +1,5 @@
-    document.getElementById("year").textContent = new Date().getFullYear();
+    const year = document.getElementById("year");
+    if (year) year.textContent = new Date().getFullYear();
 
     const burger = document.getElementById("burger");
     const mobileMenu = document.getElementById("mobileMenu");
