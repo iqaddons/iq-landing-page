@@ -209,7 +209,7 @@
       });
       var list = finishes.filter(function (f) { return filter === "all" || f.category === filter; });
       if (!list.length) { table.replaceChildren(el("div", "lb-state", "No finishes in this category yet.")); return; }
-      table.replaceChildren.apply(table, list.map(function (f) { return finishRow(f, p.uuid); }));
+      table.replaceChildren.apply(table, list.map(function (f) { return finishRow(f, pageUuid); }));
     }
     [["all", "All"], ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]].forEach(function (d) {
       var b = el("button", "feat-tab", d[1]);
