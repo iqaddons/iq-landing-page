@@ -122,6 +122,7 @@
 
     function syncUrl() {
       var q = new URLSearchParams();
+      q.set("view", "power");
       if (kind !== "players") q.set("tab", kind);
       if (MOCK) q.set("mock", "1");
       var s = q.toString();
@@ -149,7 +150,7 @@
       }).then(function (data) {
         if (!data || mine !== seq) return;
         var entries = data.entries || [];
-        if (reset && !entries.length) { state("No points yet. The first ones arrive when today's leaderboard closes."); return; }
+        if (reset && !entries.length) { state("No points yet. Verified runs start giving points once their day, week or month is over."); return; }
         if (reset || !table) {
           table = el("div", "lb-table pr-top");
           host.replaceChildren(table);
@@ -182,10 +183,21 @@
     });
     moreBtn.addEventListener("click", function () { load(false); });
 
-    if (new URLSearchParams(location.search).get("tab") === "parties") kind = "parties";
-    renderTabs();
-    syncUrl();
-    load(true);
+    // Lives in a tab of leaderboard.html: load only when that tab is first shown.
+    var started = false;
+    window.IQPower = {
+      show: function () {
+        if (!started) {
+          started = true;
+          if (new URLSearchParams(location.search).get("tab") === "parties") kind = "parties";
+          renderTabs();
+          load(true);
+        }
+        syncUrl();
+      }
+    };
+    var panel = document.getElementById("viewPower");
+    if (!panel || !panel.hidden) window.IQPower.show();
   }
 
   init();

@@ -26,12 +26,50 @@
 
   function fmtTime(ms) { return (ms / 1000).toFixed(2) + "s"; }
 
-  // Same tiers as the mod.
+  /* Minecraft chat colors, and the same color tiers as the in-game hover (CustomSplitsWidget,
+     RunsFormat.supplyTimeColor, FreshersTimerWidget). */
+  var MC = {
+    white: "#FFFFFF", darkPurple: "#AA00AA", blue: "#5555FF", green: "#55FF55", darkGreen: "#00AA00",
+    gold: "#FFAA00", yellow: "#FFFF55", red: "#FF5555", darkRed: "#AA0000",
+    aqua: "#55FFFF", darkAqua: "#00AAAA", gray: "#AAAAAA", darkGray: "#555555"
+  };
+  var TIERS = [MC.white, MC.darkPurple, MC.blue, MC.green, MC.gold, MC.red];
+  function tier(sec, th) {
+    if (sec <= 0) return MC.white;
+    for (var i = 0; i < th.length; i++) if (sec <= th[i]) return TIERS[i];
+    return MC.darkRed;
+  }
+  var PHASE_TH = {
+    SUPPLIES: [22.0, 23.0, 24.6, 27.0, 30.0, 34.0], BUILD: [12, 13.5, 15.0, 17.0, 19.0, 20.0],
+    EATEN: [4.0, 4.4, 5.0, 5.5, 6.0, 7.0], STUN: [0, 0, 0, 0.1, 0.3, 0.8],
+    DPS: [2.5, 3.2, 3.6, 3.8, 4.2, 4.5], SKIP: [3.5, 4.0, 4.6, 4.8, 5.0, 5.2], BOSS: [1.7, 2.0, 2.3, 2.8, 3.3, 4.0]
+  };
   function tierColor(ms) {
-    if (ms <= 50000) return "#FFFFFF";
-    if (ms <= 52490) return "#AA00AA";
-    if (ms <= 59490) return "#5555FF";
-    return "#55FF55";
+    var s = ms / 1000;
+    if (s <= 0) return MC.white;
+    if (s >= 52.5 && s <= 59.0) return MC.blue;
+    if (s >= 50.0 && s <= 52.49) return MC.darkPurple;
+    return tier(s, [50.0, 52.49, 59.49, 65.0, 70.0, 80.0]);
+  }
+  function supplyColor(ms) {
+    if (ms < 19000) return MC.white;
+    if (ms < 20000) return MC.darkPurple;
+    if (ms < 22600) return MC.blue;
+    if (ms < 25000) return MC.green;
+    if (ms < 28000) return MC.darkGreen;
+    if (ms < 32000) return MC.yellow;
+    return MC.red;
+  }
+  function freshColor(sec) {
+    if (sec <= 5) return MC.blue;
+    if (sec <= 7) return MC.green;
+    if (sec <= 9) return MC.gold;
+    return MC.red;
+  }
+  function colored(text, color, bold) {
+    var s = el("span", bold ? "mc-b" : null, text);
+    s.style.color = color;
+    return s;
   }
 
   function rel(ts) {
@@ -187,36 +225,57 @@
   }
 
   /* ── leaderboard page ── */
+  // Same layout and colors as the in-game run hover (RunHover.text).
+  function heading(text, extra) {
+    var h = el("h4", null, text);
+    if (extra) extra.forEach(function (n) { h.appendChild(n); });
+    return h;
+  }
+  function line(label, value) {
+    var l = el("div", "lb-line");
+    l.appendChild(label);
+    l.appendChild(value);
+    return l;
+  }
+  function dash() { return colored("-", MC.darkGray); }
+
   function detailBlock(e) {
     var box = el("div", "lb-detail");
-    var h = el("h4", null, "Splits");
-    box.appendChild(h);
     var p = e.phasesMs || {};
+    box.appendChild(heading("Splits"));
     PHASES.forEach(function (ph) {
-      if (typeof p[ph[0]] !== "number") return;
-      var line = el("div", "lb-line");
-      line.appendChild(el("b", null, ph[1]));
-      line.appendChild(el("span", null, fmtTime(p[ph[0]])));
-      box.appendChild(line);
+      var ms = p[ph[0]];
+      var label = colored(ph[1], MC.darkAqua);
+      label.classList.add("lb-lbl");
+      box.appendChild(line(label, typeof ms === "number" && ms > 0
+        ? colored((ms / 1000).toFixed(2), tier(ms / 1000, PHASE_TH[ph[0]])) : dash()));
     });
-    if (e.supplies && e.supplies.length) {
-      box.appendChild(el("h4", null, "Supplies"));
-      e.supplies.forEach(function (s) {
-        var line = el("div", "lb-line");
-        line.appendChild(el("b", null, s.name || "?"));
-        line.appendChild(el("span", null, fmtTime(s.atMs)));
-        box.appendChild(line);
-      });
-    }
-    if (e.fresh && e.fresh.length) {
-      box.appendChild(el("h4", null, "Fresh"));
-      e.fresh.forEach(function (f) {
-        var line = el("div", "lb-line");
-        line.appendChild(el("b", null, f.name || "?"));
-        line.appendChild(el("span", null, fmtTime(f.atMs) + (f.buildProgress != null ? " · build " + f.buildProgress + "%" : "")));
-        box.appendChild(line);
-      });
-    }
+
+    var sup = (e.supplies || []).slice().sort(function (a, b) { return a.atMs - b.atMs; });
+    box.appendChild(heading("Supply Times ", [colored("(", MC.darkGray), colored(String(sup.length), MC.green),
+      colored("/", MC.darkGray), colored("6", MC.green), colored(")", MC.darkGray)]));
+    if (!sup.length) box.appendChild(line(dash(), el("span")));
+    sup.forEach(function (s, i) {
+      var label = el("span", "lb-lbl");
+      label.appendChild(colored(s.name || "?", MC.white));
+      label.appendChild(colored(" (", MC.darkGray));
+      label.appendChild(colored(String(i + 1), MC.gray));
+      label.appendChild(colored("/", MC.darkGray));
+      label.appendChild(colored("6", MC.gray));
+      label.appendChild(colored(")", MC.darkGray));
+      box.appendChild(line(label, colored((s.atMs / 1000).toFixed(2) + "s", supplyColor(s.atMs), true)));
+    });
+
+    // Fresh times count from the start of build, like the in-game hover.
+    var fresh = e.fresh || [], buildStart = typeof p.SUPPLIES === "number" ? p.SUPPLIES : 0;
+    box.appendChild(heading("Fresh Times ", [colored("(", MC.darkGray), colored(String(fresh.length), MC.yellow), colored(")", MC.darkGray)]));
+    if (!fresh.length) box.appendChild(line(dash(), el("span")));
+    fresh.forEach(function (f) {
+      var sec = Math.max(0, f.atMs - buildStart) / 1000;
+      var label = colored(f.name || "?", MC.white);
+      label.classList.add("lb-lbl");
+      box.appendChild(line(label, colored(sec.toFixed(2) + "s", freshColor(sec), true)));
+    });
     return box;
   }
 
@@ -263,6 +322,33 @@
     var date = null; // civil date inside the wanted period; null = current period
     var closedNote = ""; // from the last response
     var seq = 0;
+    var view = "runs"; // "runs" or "power" (Power Ranking, run by power-ranking.js)
+    var viewTabs = document.querySelectorAll("#lbViews .lb-view");
+    var panels = { runs: document.getElementById("viewRuns"), power: document.getElementById("viewPower") };
+    var titleEl = document.getElementById("lbTitle"), subEl = document.getElementById("lbSub");
+    var VIEW_TEXT = {
+      runs: ["Fastest Infernal Kuudra Run", "Top 10 Infernal runs done with IQ Addons. Click a run to see its splits, supply times and fresh times.", "Kuudra Leaderboard - IQ Addons"],
+      power: ["Power Ranking", "Points from every Daily, Weekly and Monthly top 10, all added up. The more often you finish near the top, the higher you go.", "Power Ranking - IQ Addons"]
+    };
+
+    function showView(v) {
+      if (!panels.power) v = "runs";
+      view = v;
+      viewTabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.view === v ? "true" : "false"); });
+      Object.keys(panels).forEach(function (k) { if (panels[k]) panels[k].hidden = k !== v; });
+      if (titleEl) titleEl.textContent = VIEW_TEXT[v][0];
+      if (subEl) subEl.textContent = VIEW_TEXT[v][1];
+      document.title = VIEW_TEXT[v][2];
+      if (v === "runs") syncUrl();
+      else if (window.IQPower) window.IQPower.show(); // not loaded yet on first paint: it starts itself when visible
+    }
+    viewTabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        if (t.dataset.view === view) return;
+        showView(t.dataset.view);
+        if (view === "runs") load(false); // it does not refresh while hidden
+      });
+    });
 
     function state(msg) {
       host.replaceChildren(el("div", "lb-state", msg));
@@ -278,6 +364,7 @@
     }
 
     function syncUrl() {
+      if (view !== "runs") return; // the Power Ranking writes its own params
       var q = new URLSearchParams();
       q.set("period", period);
       if (period !== "lifetime" && date) q.set("date", date);
@@ -300,7 +387,7 @@
       var small = el("small", null);
       var nodes = [];
       if (cur) {
-        nodes.push(el("span", "lb-live"), document.createTextNode(OPEN_LABEL[period]));
+        nodes.push(document.createTextNode(OPEN_LABEL[period]));
         small.textContent = rangeLabel(period, ref) + " - resets in " + resetsIn(endMs(period, ref) - Date.now());
       } else {
         nodes.push(document.createTextNode(rangeLabel(period, ref)));
@@ -374,9 +461,9 @@
     date = qp.get("date");
     normalizeDate();
     renderBar();
-    syncUrl();
+    showView(qp.get("view") === "power" ? "power" : "runs");
     load(true);
-    setInterval(function () { if (!document.hidden) load(false); }, 60000);
+    setInterval(function () { if (!document.hidden && view === "runs") load(false); }, 60000);
   }
 
   /* ── home: record holders ── */

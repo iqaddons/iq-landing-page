@@ -66,9 +66,9 @@ img {
 }
 
 .nav-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   padding: 14px 0;
   gap: 14px;
 }
@@ -183,12 +183,16 @@ img {
   transition: background .15s ease, color .15s ease;
 }
 
+.nav-links .new-badge { margin-left: 3px; vertical-align: 2px; }
+
 .nav-links a:hover {
   background: rgba(139, 92, 255, .10);
   color: var(--text);
 }
 
 .nav-cta {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -625,7 +629,8 @@ footer {
 .footer-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   gap: 14px;
   flex-wrap: wrap;
   color: var(--muted);
@@ -1306,14 +1311,23 @@ a.dl-item:hover {
 }
 .lb-row.open .lb-detail { display: block; }
 .lb-detail h4 {
-  margin: 8px 0 2px;
-  color: var(--text);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
+  margin: 10px 0 2px;
+  color: #55FFFF;
+  font-size: 13px;
+  font-weight: 700;
 }
+.lb-detail h4 span { font-weight: 500; }
 .lb-detail .lb-line { display: flex; gap: 10px; }
-.lb-detail .lb-line b { color: var(--text); font-weight: 600; min-width: 130px; }
+.lb-detail .lb-lbl { min-width: 170px; font-weight: 600; }
+.lb-detail .mc-b { font-weight: 700; }
+
+/* Fastest Runs / Power Ranking switch */
+.lb-views { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 16px; border-radius: 14px; border: 1px solid rgba(42, 36, 64, .85); background: rgba(18, 16, 36, .55); }
+.lb-view { padding: 9px 18px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: 700 15px "Space Grotesk", Inter, sans-serif; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.lb-view:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
+.lb-view[aria-selected="true"] { color: #fff; background: rgba(139, 92, 255, .28); box-shadow: inset 0 0 0 1px rgba(139, 92, 255, .55); }
+.lb-view:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+#viewRuns[hidden], #viewPower[hidden] { display: none; }
 
 .lb-foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 14px; }
 
@@ -1327,7 +1341,6 @@ a.dl-item:hover {
 .lb-hist button[disabled] { opacity: .35; cursor: default; background: transparent; color: var(--muted); }
 .lb-hist .lb-when { min-width: 170px; text-align: center; font: 600 13px/1 "Space Grotesk", Inter, sans-serif; color: var(--text); }
 .lb-hist .lb-when small { display: block; margin-top: 4px; font: 500 11px Inter, sans-serif; color: var(--muted); }
-.lb-live { display: inline-block; width: 7px; height: 7px; border-radius: 99px; background: var(--good); margin-right: 6px; box-shadow: 0 0 8px var(--good); }
 
 .lb-party a { color: inherit; text-decoration: none; }
 .lb-party a:hover, .lb-party a:focus-visible { color: var(--primary2); text-decoration: underline; }

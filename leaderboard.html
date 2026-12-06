@@ -5,16 +5,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#0b0b12" />
-  <title>Fastest Infernal Kuudra Run - IQ Addons</title>
+  <title>Kuudra Leaderboard - IQ Addons</title>
   <meta name="description"
-    content="The fastest Infernal Kuudra runs recorded by IQ Addons: daily, weekly, monthly and lifetime top 10." />
+    content="Fastest Infernal Kuudra runs and the all-time Power Ranking, recorded by IQ Addons." />
   <link rel="canonical" href="https://www.kuudra.net/leaderboard.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="IQ Addons" />
   <meta property="og:url" content="https://www.kuudra.net/leaderboard.html" />
-  <meta property="og:title" content="Fastest Infernal Kuudra Run - IQ Addons" />
-  <meta property="og:description" content="Daily, weekly, monthly and lifetime top 10 Kuudra runs." />
+  <meta property="og:title" content="Kuudra Leaderboard - IQ Addons" />
+  <meta property="og:description" content="Fastest Infernal Kuudra runs and the all-time Power Ranking." />
   <meta property="og:image" content="https://www.kuudra.net/assets/img/og-image.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
@@ -25,7 +25,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=8" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=9" />
 </head>
 
 <body>
@@ -40,13 +40,6 @@
               <div class="title">IQ Addons</div>
             </div>
           </a>
-          <div class="lbs" id="lbs">
-            <button type="button" class="lbs-btn" id="lbsBtn" aria-haspopup="true" aria-expanded="false" aria-controls="lbsMenu">Leaderboards <span class="car" aria-hidden="true">&#9662;</span></button>
-            <div class="lbs-menu" id="lbsMenu" hidden>
-              <a href="leaderboard.html" aria-current="page">Fastest Runs <span class="new-badge">NEW</span></a>
-              <a href="power-ranking.html">Power Ranking <span class="new-badge">NEW</span></a>
-            </div>
-          </div>
         </div>
 
         <nav class="nav-links" aria-label="Sections">
@@ -54,6 +47,7 @@
           <a href="index.html#showcase">Showcase</a>
           <a href="index.html#supporter">Supporter</a>
           <a href="index.html#download">Download</a>
+          <a href="leaderboard.html" aria-current="page">Leaderboard <span class="new-badge">NEW!</span></a>
         </nav>
 
         <div class="nav-cta">
@@ -68,8 +62,7 @@
         <a href="index.html#showcase">Showcase</a>
         <a href="index.html#supporter">Supporter</a>
         <a href="index.html#download">Download</a>
-        <a href="leaderboard.html" aria-current="page">Fastest Runs <span class="new-badge">NEW</span></a>
-        <a href="power-ranking.html">Power Ranking <span class="new-badge">NEW</span></a>
+        <a href="leaderboard.html" aria-current="page">Leaderboard <span class="new-badge">NEW!</span></a>
         <a href="index.html">Home</a>
       </div>
     </div>
@@ -81,34 +74,70 @@
         <div class="section-head">
           <div>
             <span class="eyebrow">Leaderboard</span>
-            <h2>Fastest Infernal Kuudra Run</h2>
-            <p>The 10 fastest runs right now. Click one to see how it went, phase by phase.</p>
+            <h2 id="lbTitle">Fastest Infernal Kuudra Run</h2>
+            <p id="lbSub">Top 10 Infernal runs done with IQ Addons. Click a run to see its splits, supply times and fresh times.</p>
           </div>
         </div>
 
-        <div class="lb-bar">
-          <div class="feat-filters" id="lbTabs" role="tablist" aria-label="Leaderboard period">
-            <button role="tab" class="feat-tab" data-period="daily" aria-selected="true">Daily</button>
-            <button role="tab" class="feat-tab" data-period="weekly" aria-selected="false" tabindex="-1">Weekly</button>
-            <button role="tab" class="feat-tab" data-period="monthly" aria-selected="false" tabindex="-1">Monthly</button>
-            <button role="tab" class="feat-tab" data-period="lifetime" aria-selected="false" tabindex="-1">Lifetime</button>
+        <div class="lb-views" id="lbViews" role="tablist" aria-label="Leaderboard">
+          <button role="tab" type="button" class="lb-view" data-view="runs" aria-selected="true" aria-controls="viewRuns">Fastest Runs</button>
+          <button role="tab" type="button" class="lb-view" data-view="power" aria-selected="false" aria-controls="viewPower">Power Ranking</button>
+        </div>
+
+        <!-- Fastest Runs -->
+        <div id="viewRuns" role="tabpanel">
+          <div class="lb-bar">
+            <div class="feat-filters" id="lbTabs" role="tablist" aria-label="Leaderboard period">
+              <button role="tab" class="feat-tab" data-period="daily" aria-selected="true">Daily</button>
+              <button role="tab" class="feat-tab" data-period="weekly" aria-selected="false" tabindex="-1">Weekly</button>
+              <button role="tab" class="feat-tab" data-period="monthly" aria-selected="false" tabindex="-1">Monthly</button>
+              <button role="tab" class="feat-tab" data-period="lifetime" aria-selected="false" tabindex="-1">Lifetime</button>
+            </div>
+            <div class="lb-hist" id="lbHist">
+              <button type="button" id="lbPrev" aria-label="Previous day">&#9664;&#xFE0E;</button>
+              <div class="lb-when" id="lbWhen" aria-live="polite"></div>
+              <button type="button" id="lbNext" aria-label="Next day" disabled>&#9654;&#xFE0E;</button>
+            </div>
           </div>
-          <div class="lb-hist" id="lbHist">
-            <button type="button" id="lbPrev" aria-label="Previous day">&#9664;&#xFE0E;</button>
-            <div class="lb-when" id="lbWhen" aria-live="polite"></div>
-            <button type="button" id="lbNext" aria-label="Next day" disabled>&#9654;&#xFE0E;</button>
+
+          <div id="lbBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
+          <div class="lb-foot" id="lbFoot"></div>
+
+          <h3 class="how-title">How it works</h3>
+          <div class="how">
+            <div class="card"><h4>How do I get on here?</h4><p>Just install IQ and play Infernal like you always do. If your run ends under 60 seconds, the mod sends it in by itself when Kuudra dies. You don't need to type anything.</p></div>
+            <div class="card"><h4>What does "unverified" mean?</h4><p>Only one person in that party had IQ, so nobody could back up the time. When 2 or more of you have the mod, your timers get compared and the run shows up as verified.</p></div>
+            <div class="card"><h4>When does it reset?</h4><p>Daily resets at midnight Hypixel time (UTC-4), Weekly on Monday and Monthly on the 1st. Lifetime never resets. Use the arrows to look at older days, weeks and months.</p></div>
+            <div class="card"><h4>What do I get for #1?</h4><p>While you hold #1, everyone with IQ sees a ⚡ next to your name in chat. Link your Discord with /link and you get the role in our server too.</p></div>
           </div>
         </div>
 
-        <div id="lbBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
-        <div class="lb-foot" id="lbFoot"></div>
+        <!-- Power Ranking -->
+        <div id="viewPower" role="tabpanel" hidden>
+          <div class="lb-bar">
+            <div class="feat-filters" id="prTabs" role="tablist" aria-label="Ranking type">
+              <button role="tab" class="feat-tab" data-tab="players" aria-selected="true">Players</button>
+              <button role="tab" class="feat-tab" data-tab="parties" aria-selected="false">Parties</button>
+            </div>
+          </div>
 
-        <h3 class="how-title">How it works</h3>
-        <div class="how">
-          <div class="card"><span class="ic">⏱️</span><h4>Just play</h4><p>Finish an Infernal run in under 60 seconds with IQ installed and it shows up here by itself. No commands, no screenshots.</p></div>
-          <div class="card"><span class="ic">✅</span><h4>Backed by your party</h4><p>A run counts once at least 2 people in the party have IQ. Their timers have to match, so nobody can fake a time.</p></div>
-          <div class="card"><span class="ic">📅</span><h4>Fresh start</h4><p>Daily starts over every night, Weekly on Mondays and Monthly on the 1st, at midnight Hypixel time (UTC-4). Lifetime keeps the best runs ever.</p></div>
-          <div class="card"><span class="ic">⚡</span><h4>Bragging rights</h4><p>Hold #1 and your name glows with a ⚡ in the chat of everyone using IQ. Link your Discord with /link to get the role too.</p></div>
+          <div id="prBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
+          <div class="pr-more" id="prMore" hidden><button type="button" class="btn ghost" id="prMoreBtn">Show more</button></div>
+          <div class="lb-foot" id="prFoot"></div>
+
+          <h3 class="how-title">How points work</h3>
+          <div class="how">
+            <div class="card"><h4>Getting points</h4><p>When a day, week or month is over, its top 10 gets points. #1 gets the most and #10 the least:</p>
+              <div class="pts-wrap"><table class="pts-table">
+                <tr><th></th><th>#1</th><th>#2</th><th>…</th><th>#10</th></tr>
+                <tr><td>Daily</td><td>10</td><td>9</td><td>…</td><td>1</td></tr>
+                <tr><td>Weekly</td><td>100</td><td>90</td><td>…</td><td>10</td></tr>
+                <tr><td>Monthly</td><td>3,000</td><td>2,700</td><td>…</td><td>300</td></tr>
+              </table></div></div>
+            <div class="card"><h4>Playing with different parties</h4><p>Each party only counts once per board, with its best run. If you placed with two different parties, you get the points from both.</p></div>
+            <div class="card"><h4>Only verified runs</h4><p>A run only gives points if at least 2 people in the party had IQ. If a run gets removed later, that board is scored again without it.</p></div>
+            <div class="card"><h4>It never resets</h4><p>Points stay forever, there are no seasons. Lifetime doesn't give points. If two players end up with the same points, they're sorted by name.</p></div>
+          </div>
         </div>
       </div>
     </section>
@@ -119,23 +148,16 @@
     <div class="container">
       <div class="footer-inner">
         <div>
-          © <span id="year"></span> IQ Addons · Made for Kuudra players
+          © <span id="year"></span> IQ Addons - Made for Kuudra players
           <div class="disclaimer">Not affiliated with Hypixel or Mojang.</div>
-        </div>
-        <div class="footer-links">
-          <a href="index.html#features">Features</a>
-          <a href="index.html#showcase">Showcase</a>
-          <a href="index.html#supporter">Supporter</a>
-          <a href="index.html#download">Download</a>
-          <a href="leaderboard.html">Fastest Runs <span class="new-badge">NEW</span></a>
-          <a href="power-ranking.html">Power Ranking <span class="new-badge">NEW</span></a>
         </div>
       </div>
     </div>
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <script src="assets/js/leaderboard.js?v=4" defer></script>
+  <script src="assets/js/leaderboard.js?v=5" defer></script>
+  <script src="assets/js/power-ranking.js?v=3" defer></script>
 </body>
 
 </html>
