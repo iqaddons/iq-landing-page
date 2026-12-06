@@ -25,15 +25,24 @@
 
       const canHover = window.matchMedia("(hover: hover)");
       let closeTimer = 0;
+      let hoverOpened = false; // opened by hover, not yet confirmed by a click
       function set(open) {
         clearTimeout(closeTimer);
         menu.hidden = !open;
+        if (!open) hoverOpened = false;
         btn.setAttribute("aria-expanded", open ? "true" : "false");
       }
       const isOpen = () => !menu.hidden;
 
-      btn.addEventListener("click", () => set(!isOpen()));
-      wrap.addEventListener("mouseenter", () => { if (canHover.matches) set(true); });
+      btn.addEventListener("click", () => {
+        // First click on a hover-opened menu keeps it open; later clicks toggle
+        if (isOpen() && hoverOpened) { hoverOpened = false; return; }
+        set(!isOpen());
+      });
+      wrap.addEventListener("mouseenter", () => { if (!canHover.matches) return;
+        clearTimeout(closeTimer);
+        if (!isOpen()) { set(true); hoverOpened = true; }
+      });
       wrap.addEventListener("mouseleave", () => {
         if (!canHover.matches) return;
         clearTimeout(closeTimer);
@@ -46,7 +55,9 @@
           btn.focus();
         }
       });
-      wrap.addEventListener("focusout", e => { if (isOpen() && !wrap.contains(e.relatedTarget)) set(false); });
+      wrap.addEventListener("focusout", e => { if (!isOpen() || wrap.contains(e.relatedTarget)) return;
+        if (!e.relatedTarget && wrap.matches(":hover")) return; // click on non-focusable padding
+        set(false); });
     })();
 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
