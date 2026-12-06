@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0b12" />
+  <title>Power Ranking - IQ Addons</title>
+  <meta name="description"
+    content="The lifetime Power Ranking of Infernal Kuudra players and parties in IQ Addons. Every top 10 finish adds points." />
+  <link rel="canonical" href="https://www.kuudra.net/power-ranking.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IQ Addons" />
+  <meta property="og:url" content="https://www.kuudra.net/power-ranking.html" />
+  <meta property="og:title" content="Power Ranking - IQ Addons" />
+  <meta property="og:description" content="Who keeps showing up at the top of Infernal Kuudra." />
+  <meta property="og:image" content="https://www.kuudra.net/assets/img/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="assets/img/logo.png" type="image/png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css?v=6" />
+</head>
+
+<body>
+  <!-- NAV -->
+  <header class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <div class="nav-left">
+          <a class="brand" href="index.html">
+            <img src="assets/img/logo.png" alt="" width="34" height="34">
+            <div>
+              <div class="title">IQ Addons</div>
+            </div>
+          </a>
+          <div class="lbs" id="lbs">
+            <button type="button" class="lbs-btn" id="lbsBtn" aria-haspopup="true" aria-expanded="false" aria-controls="lbsMenu">Leaderboards <span class="car" aria-hidden="true">&#9662;</span></button>
+            <div class="lbs-menu" id="lbsMenu" hidden>
+              <a href="leaderboard.html">Fastest Runs <span class="new-badge">NEW</span></a>
+              <a href="power-ranking.html" aria-current="page">Power Ranking <span class="new-badge">NEW</span></a>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Sections">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#showcase">Showcase</a>
+          <a href="index.html#supporter">Supporter</a>
+          <a href="index.html#download">Download</a>
+        </nav>
+
+        <div class="nav-cta">
+          <a class="btn ghost" href="index.html#supporter">Supporter</a>
+          <a class="btn primary" href="https://modrinth.com/project/iq-addons" target="_blank" rel="noreferrer">Download</a>
+          <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
+        </div>
+      </div>
+
+      <div class="mobile" id="mobileMenu">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#showcase">Showcase</a>
+        <a href="index.html#supporter">Supporter</a>
+        <a href="index.html#download">Download</a>
+        <a href="leaderboard.html">Fastest Runs <span class="new-badge">NEW</span></a>
+        <a href="power-ranking.html" aria-current="page">Power Ranking <span class="new-badge">NEW</span></a>
+        <a href="index.html">Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="lb-page">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Power Ranking</span>
+            <h2>Power Ranking</h2>
+            <p>Who keeps showing up at the top. Every top 10 finish adds points, and they never go away.</p>
+          </div>
+        </div>
+
+        <div class="lb-bar">
+          <div class="feat-filters" id="prTabs" role="tablist" aria-label="Ranking type">
+            <button role="tab" class="feat-tab" data-tab="players" aria-selected="true">Players</button>
+            <button role="tab" class="feat-tab" data-tab="parties" aria-selected="false" tabindex="-1">Parties</button>
+          </div>
+        </div>
+
+        <div id="prBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
+        <div class="pr-more" id="prMore" hidden><button type="button" class="btn ghost" id="prMoreBtn">Show more</button></div>
+        <div class="lb-foot" id="prFoot"></div>
+
+        <h3 class="how-title">How points work</h3>
+        <div class="how">
+          <div class="card"><span class="ic">🏆</span><h4>Every finish counts</h4><p>When a day, week or month ends, its top 10 earns points. First place gets the most, and each spot below gets a little less.</p>
+            <div class="pts-wrap"><table class="pts-table">
+              <tr><th></th><th>#1</th><th>#2</th><th>…</th><th>#10</th></tr>
+              <tr><td>Daily</td><td>10</td><td>9</td><td>…</td><td>1</td></tr>
+              <tr><td>Weekly</td><td>100</td><td>90</td><td>…</td><td>10</td></tr>
+              <tr><td>Monthly</td><td>3,000</td><td>2,700</td><td>…</td><td>300</td></tr>
+            </table></div></div>
+          <div class="card"><span class="ic">👥</span><h4>You and your parties</h4><p>A party scores with its best run. You score with every party you finished with, and it all adds up under your name.</p></div>
+          <div class="card"><span class="ic">✅</span><h4>Clean runs only</h4><p>Only runs backed by 2 or more IQ players count. If a run gets removed, that day (or week, or month) is scored again without it.</p></div>
+          <div class="card"><span class="ic">♾️</span><h4>No seasons</h4><p>Points never reset. Lifetime records don't give points. Tied? Alphabetical order decides.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          © <span id="year"></span> IQ Addons · Made for Kuudra players
+          <div class="disclaimer">Not affiliated with Hypixel or Mojang.</div>
+        </div>
+        <div class="footer-links">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#showcase">Showcase</a>
+          <a href="index.html#supporter">Supporter</a>
+          <a href="index.html#download">Download</a>
+          <a href="leaderboard.html">Fastest Runs <span class="new-badge">NEW</span></a>
+          <a href="power-ranking.html">Power Ranking <span class="new-badge">NEW</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/scripts.js?v=7" defer></script>
+  <script src="assets/js/power-ranking.js?v=1" defer></script>
+</body>
+
+</html>

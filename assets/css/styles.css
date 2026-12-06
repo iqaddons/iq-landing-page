@@ -1355,3 +1355,31 @@ a.dl-item:hover {
   .lb-detail { padding-left: 16px; }
   .rec-grid { grid-template-columns: 1fr; }
 }
+
+/* Power Ranking */
+.pr-main { display: grid; grid-template-columns: 44px 1fr auto auto auto; gap: 14px; align-items: center; padding: 12px 16px; font: 500 14px/1.4 Inter, sans-serif; color: var(--text); }
+.pr-name { overflow-wrap: anywhere; }
+.pr-name a { color: var(--text); text-decoration: none; font-weight: 600; }
+.pr-name a:hover, .pr-name a:focus-visible { color: var(--primary2); }
+.pr-name small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; margin-top: 2px; }
+.pr-stat { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
+.pr-stat b { color: var(--text); font-weight: 600; }
+.pr-pts { font: 700 17px "Space Grotesk", Inter, sans-serif; color: var(--primary2); min-width: 92px; text-align: right; }
+.pr-top .lb-rank { font-size: 18px; }
+.pr-row-1 { border-color: rgba(245, 196, 107, .45) !important; }
+.pr-row-1 .lb-rank { color: #f5c46b; }
+.pr-more { text-align: center; margin-top: 16px; }
+.pr-more[hidden] { display: none; }
+
+.pts-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+.pts-table th, .pts-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid rgba(42, 36, 64, .7); }
+.pts-table th:first-child, .pts-table td:first-child { text-align: left; color: var(--muted); }
+.pts-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.pts-table td { color: var(--text); font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; }
+.pts-wrap { margin-top: 12px; }
+
+@media (max-width: 620px) {
+  .pr-main { grid-template-columns: 34px 1fr auto; gap: 6px 10px; }
+  .pr-main .pr-stat { grid-column: 2; text-align: left; }
+  .pr-main .pr-pts { grid-column: 3; grid-row: 1; min-width: 0; }
+}
