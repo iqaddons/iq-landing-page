@@ -336,6 +336,8 @@
         return res.json();
       }).then(function (data) {
         if (!data || mine !== seq) return;
+        // An older backend ignores `date` and answers with the current period; never show that under a past date.
+        if (period !== "lifetime" && date && !data.periodStart) { state("That date isn't available."); return; }
         closedNote = period === "lifetime" || isCurrent() ? "" : (data.closed ? "Final results" : "Results may still change");
         renderBar();
         var entries = (data.entries || []).slice(0, 10);

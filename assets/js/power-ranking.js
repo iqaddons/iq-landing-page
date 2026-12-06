@@ -132,7 +132,6 @@
       tabs.forEach(function (t) {
         var on = t.dataset.tab === kind;
         t.setAttribute("aria-selected", on ? "true" : "false");
-        t.tabIndex = on ? 0 : -1;
       });
     }
 
@@ -166,6 +165,7 @@
         if (mine !== seq) return;
         moreBtn.disabled = false;
         if (reset || !table) state("Couldn't load the Power Ranking. Try again in a moment.");
+        else foot.textContent = "Couldn't load more. Try again.";
       });
     }
 
