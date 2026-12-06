@@ -231,10 +231,12 @@
     if (extra) extra.forEach(function (n) { h.appendChild(n); });
     return h;
   }
-  function line(label, value) {
+  // One inline line, like a chat line: label, separator, value.
+  function line(label, sep, value) {
     var l = el("div", "lb-line");
     l.appendChild(label);
-    l.appendChild(value);
+    if (sep) l.appendChild(sep);
+    if (value) l.appendChild(value);
     return l;
   }
   function dash() { return colored("-", MC.darkGray); }
@@ -245,36 +247,32 @@
     box.appendChild(heading("Splits"));
     PHASES.forEach(function (ph) {
       var ms = p[ph[0]];
-      var label = colored(ph[1], MC.darkAqua);
-      label.classList.add("lb-lbl");
-      box.appendChild(line(label, typeof ms === "number" && ms > 0
-        ? colored((ms / 1000).toFixed(2), tier(ms / 1000, PHASE_TH[ph[0]])) : dash()));
+      box.appendChild(line(colored(ph[1], MC.darkAqua), colored(": ", MC.darkGray), typeof ms === "number" && ms > 0
+        ? colored((ms / 1000).toFixed(2) + "s", tier(ms / 1000, PHASE_TH[ph[0]])) : dash()));
     });
 
     var sup = (e.supplies || []).slice().sort(function (a, b) { return a.atMs - b.atMs; });
     box.appendChild(heading("Supply Times ", [colored("(", MC.darkGray), colored(String(sup.length), MC.green),
       colored("/", MC.darkGray), colored("6", MC.green), colored(")", MC.darkGray)]));
-    if (!sup.length) box.appendChild(line(dash(), el("span")));
+    if (!sup.length) box.appendChild(line(dash()));
     sup.forEach(function (s, i) {
-      var label = el("span", "lb-lbl");
+      var label = el("span");
       label.appendChild(colored(s.name || "?", MC.white));
       label.appendChild(colored(" (", MC.darkGray));
       label.appendChild(colored(String(i + 1), MC.gray));
       label.appendChild(colored("/", MC.darkGray));
       label.appendChild(colored("6", MC.gray));
-      label.appendChild(colored(")", MC.darkGray));
-      box.appendChild(line(label, colored((s.atMs / 1000).toFixed(2) + "s", supplyColor(s.atMs), true)));
+      label.appendChild(colored(") ", MC.darkGray));
+      box.appendChild(line(label, null, colored((s.atMs / 1000).toFixed(2) + "s", supplyColor(s.atMs), true)));
     });
 
     // Fresh times count from the start of build, like the in-game hover.
     var fresh = e.fresh || [], buildStart = typeof p.SUPPLIES === "number" ? p.SUPPLIES : 0;
     box.appendChild(heading("Fresh Times ", [colored("(", MC.darkGray), colored(String(fresh.length), MC.yellow), colored(")", MC.darkGray)]));
-    if (!fresh.length) box.appendChild(line(dash(), el("span")));
+    if (!fresh.length) box.appendChild(line(dash()));
     fresh.forEach(function (f) {
       var sec = Math.max(0, f.atMs - buildStart) / 1000;
-      var label = colored(f.name || "?", MC.white);
-      label.classList.add("lb-lbl");
-      box.appendChild(line(label, colored(sec.toFixed(2) + "s", freshColor(sec), true)));
+      box.appendChild(line(colored(f.name || "?", MC.white), colored(" - ", MC.darkGray), colored(sec.toFixed(2) + "s", freshColor(sec), true)));
     });
     return box;
   }

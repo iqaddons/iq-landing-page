@@ -1304,21 +1304,20 @@ a.dl-item:hover {
 
 .lb-detail {
   display: none;
-  padding: 4px 16px 14px 72px;
+  padding: 0 16px 14px 72px;
   color: var(--muted);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.45;
 }
 .lb-row.open .lb-detail { display: block; }
 .lb-detail h4 {
-  margin: 10px 0 2px;
+  margin: 8px 0 0;
   color: #55FFFF;
   font-size: 13px;
   font-weight: 700;
 }
 .lb-detail h4 span { font-weight: 500; }
-.lb-detail .lb-line { display: flex; gap: 10px; }
-.lb-detail .lb-lbl { min-width: 170px; font-weight: 600; }
+.lb-detail .lb-line { font-weight: 600; }
 .lb-detail .mc-b { font-weight: 700; }
 
 /* Fastest Runs / Power Ranking switch */
