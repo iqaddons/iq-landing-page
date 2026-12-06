@@ -83,8 +83,7 @@ img {
 .brand img {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(139, 92, 255, .25);
+  filter: drop-shadow(0 6px 14px rgba(139, 92, 255, .35));
 }
 
 .brand .title {
