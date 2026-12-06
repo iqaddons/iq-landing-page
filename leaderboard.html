@@ -25,7 +25,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=5" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=6" />
 </head>
 
 <body>
@@ -81,20 +81,35 @@
         <div class="section-head">
           <div>
             <span class="eyebrow">Leaderboard</span>
-            <h2>Fastest Infernal Kuudra</h2>
-            <p>Top 10 runs recorded by IQ Addons. Click a run to see its splits.</p>
+            <h2>Fastest Infernal Kuudra Run</h2>
+            <p>The 10 fastest runs right now. Click one to see how it went, phase by phase.</p>
           </div>
         </div>
 
-        <div class="feat-filters" id="lbTabs" role="tablist" aria-label="Leaderboard period">
-          <button role="tab" class="feat-tab" data-period="daily" aria-selected="true">Daily</button>
-          <button role="tab" class="feat-tab" data-period="weekly" aria-selected="false" tabindex="-1">Weekly</button>
-          <button role="tab" class="feat-tab" data-period="monthly" aria-selected="false" tabindex="-1">Monthly</button>
-          <button role="tab" class="feat-tab" data-period="lifetime" aria-selected="false" tabindex="-1">Lifetime</button>
+        <div class="lb-bar">
+          <div class="feat-filters" id="lbTabs" role="tablist" aria-label="Leaderboard period">
+            <button role="tab" class="feat-tab" data-period="daily" aria-selected="true">Daily</button>
+            <button role="tab" class="feat-tab" data-period="weekly" aria-selected="false" tabindex="-1">Weekly</button>
+            <button role="tab" class="feat-tab" data-period="monthly" aria-selected="false" tabindex="-1">Monthly</button>
+            <button role="tab" class="feat-tab" data-period="lifetime" aria-selected="false" tabindex="-1">Lifetime</button>
+          </div>
+          <div class="lb-hist" id="lbHist">
+            <button type="button" id="lbPrev" aria-label="Previous day">&#9664;</button>
+            <div class="lb-when" id="lbWhen" aria-live="polite"></div>
+            <button type="button" id="lbNext" aria-label="Next day" disabled>&#9654;</button>
+          </div>
         </div>
 
         <div id="lbBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
         <div class="lb-foot" id="lbFoot"></div>
+
+        <h3 class="how-title">How it works</h3>
+        <div class="how">
+          <div class="card"><span class="ic">⏱️</span><h4>Just play</h4><p>Finish an Infernal run in under 60 seconds with IQ installed and it shows up here by itself. No commands, no screenshots.</p></div>
+          <div class="card"><span class="ic">✅</span><h4>Backed by your party</h4><p>A run counts once at least 2 people in the party have IQ. Their timers have to match, so nobody can fake a time.</p></div>
+          <div class="card"><span class="ic">📅</span><h4>Fresh start</h4><p>Daily starts over every night, Weekly on Mondays and Monthly on the 1st, at midnight Hypixel time (UTC-4). Lifetime keeps the best runs ever.</p></div>
+          <div class="card"><span class="ic">⚡</span><h4>Bragging rights</h4><p>Hold #1 and your name glows with a ⚡ in the chat of everyone using IQ. Link your Discord with /link to get the role too.</p></div>
+        </div>
       </div>
     </section>
   </main>
@@ -120,7 +135,7 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <script src="assets/js/leaderboard.js?v=2" defer></script>
+  <script src="assets/js/leaderboard.js?v=3" defer></script>
 </body>
 
 </html>

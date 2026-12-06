@@ -4,7 +4,7 @@
   "use strict";
 
   var API = "https://license.kuudra.net/api/v1/runs";
-  var MOCK = new URLSearchParams(location.search).get("mock") === "1";
+  var MOCK = typeof location !== "undefined" && new URLSearchParams(location.search).get("mock") === "1";
   var CATS = [
     { id: "daily", label: "Daily", color: "#FFE259" },
     { id: "weekly", label: "Weekly", color: "#4FACFE" },
@@ -48,14 +48,86 @@
     return (e.party || []).map(function (p) { return p.name || "?"; }).join(", ");
   }
 
+  // Party names as profile links (plain text when a member has no uuid). Names go in via textContent.
+  function partyNode(e) {
+    var box = el("span", "lb-party");
+    (e.party || []).forEach(function (p, i) {
+      if (i) box.appendChild(document.createTextNode(", "));
+      var name = p.name || "?";
+      if (typeof p.uuid === "string" && p.uuid) {
+        var a = el("a", null, name);
+        a.href = "player.html?uuid=" + encodeURIComponent(p.uuid) + (MOCK ? "&mock=1" : "");
+        a.addEventListener("click", function (ev) { ev.stopPropagation(); });
+        a.addEventListener("keydown", function (ev) { ev.stopPropagation(); });
+        box.appendChild(a);
+      } else {
+        box.appendChild(document.createTextNode(name));
+      }
+    });
+    return box;
+  }
+
+  /* ── Hypixel civil dates (UTC-4, no DST), no libraries ──
+     A civil date is "YYYY-MM-DD". Shift epoch by -4h and read the getUTC* fields. */
+  var HOUR = 3600000, DAY = 24 * HOUR, OFF = 4 * HOUR;
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function civilOf(ms) { return fromUtc(ms - OFF); }
+  function fromUtc(t) { var d = new Date(t); return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()); }
+  function toUtc(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function validDate(s) { return typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s) && fromUtc(toUtc(s)) === s; }
+  function startOf(period, s) {
+    var t = toUtc(s);
+    if (period === "weekly") return fromUtc(t - ((new Date(t).getUTCDay() + 6) % 7) * DAY); // Monday
+    if (period === "monthly") return s.slice(0, 8) + "01";
+    return s;
+  }
+  function shiftStart(period, s, dir) { // s = a period start; returns the previous (-1) or next (+1) period start
+    var t = toUtc(s);
+    if (period === "weekly") return fromUtc(t + dir * 7 * DAY);
+    if (period === "monthly") { var d = new Date(t); return fromUtc(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + dir, 1)); }
+    return fromUtc(t + dir * DAY);
+  }
+  function startMs(period, s) { return toUtc(startOf(period, s)) + OFF; }
+  function endMs(period, s) { return toUtc(shiftStart(period, startOf(period, s), 1)) + OFF; }
+  function dayLabel(s, year) {
+    var p = s.split("-");
+    return MONTHS[+p[1] - 1].slice(0, 3) + " " + (+p[2]) + (year ? ", " + p[0] : "");
+  }
+  function rangeLabel(period, s) {
+    var a = startOf(period, s);
+    if (period === "daily") return dayLabel(a, true);
+    if (period === "monthly") return MONTHS[+a.slice(5, 7) - 1] + " " + a.slice(0, 4);
+    var b = fromUtc(toUtc(a) + 6 * DAY), span = a.slice(0, 4) !== b.slice(0, 4);
+    return dayLabel(a, span) + " - " + dayLabel(b, span);
+  }
+  function resetsIn(ms) {
+    var m = Math.max(1, Math.ceil(ms / 60000));
+    if (m < 60) return m + "m";
+    var h = Math.floor(m / 60);
+    return h >= 48 ? Math.floor(h / 24) + "d " + (h % 24) + "h" : h + "h";
+  }
+  var OPEN_LABEL = { daily: "Today", weekly: "This week", monthly: "This month" };
+  var UNIT = { daily: "day", weekly: "week", monthly: "month" };
+
+  if (typeof document === "undefined") { // node: expose the date helpers for checks
+    module.exports = { civilOf: civilOf, validDate: validDate, startOf: startOf, shiftStart: shiftStart, startMs: startMs, endMs: endMs, rangeLabel: rangeLabel, resetsIn: resetsIn };
+    return;
+  }
+
   /* ── mock data: exactly the shape of GET /leaderboard and GET /records (vps/iq-runs records.ts toEntry) ── */
-  function mockEntries(n) {
+  function mockEntries(n, seed, base, step) {
+    seed = seed || 0;
+    base = base || Date.now();
+    step = step || 5 * HOUR;
     var names = ["DarkJota", "IQSupporter", "Kuudrazz", "Nyx", "Foxy", "Wren", "Taro", "Mika"];
     var out = [];
     for (var i = 0; i < n; i++) {
-      var ms = 49800 + i * 1450 + (i % 3) * 210;
+      var ms = 49800 + (seed % 1500) + i * 1450 + (i % 3) * 210;
       var party = [0, 1, 2, 3].map(function (k) {
-        return { uuid: "0000000" + i + "-0000-4000-8000-00000000000" + k, name: names[(i + k) % names.length] };
+        var nm = names[(i + k + seed) % names.length];
+        if (i === 2 && k === 3) nm = "<img src=x onerror=alert(1)>"; // must render as text
+        return { uuid: i === 4 && k === 3 ? null : "0000000" + i + "-0000-4000-8000-00000000000" + k, name: nm };
       });
       // Object keyed by phase, summing to the official time (BOSS takes the rest).
       var phasesMs = {}, used = 0;
@@ -64,7 +136,7 @@
         phasesMs[ph[0]] = v; used += v;
       });
       out.push({
-        rank: i + 1, runId: 1000 + i, officialMs: ms, endedAt: Date.now() - (i + 1) * 3600 * 1000 * 5,
+        rank: i + 1, runId: 1000 + i, officialMs: ms, endedAt: base - (i + 1) * step,
         status: i % 4 === 3 ? "UNVERIFIED" : "VERIFIED", test: false, verifiedBy: i % 4 === 3 ? 1 : 3,
         party: party, phasesMs: phasesMs,
         supplies: party.slice(0, 3).map(function (p, k) { return { uuid: k === 2 ? null : p.uuid, name: p.name, atMs: 4000 + k * 1200 }; }),
@@ -82,9 +154,30 @@
           recs.daily = null; // an empty category is null
           resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ generatedAt: Date.now(), records: recs }); } });
         } else {
-          var p = /period=(\w+)/.exec(path);
-          var count = p && p[1] === "monthly" ? 0 : 10;
-          resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ period: p ? p[1] : "daily", generatedAt: Date.now(), entries: mockEntries(count) }); } });
+          var p = /period=(\w+)/.exec(path), d = /date=([\d-]+)/.exec(path);
+          var period = p ? p[1] : "daily", now = Date.now();
+          var body = { period: period, generatedAt: now, periodStart: null, periodEnd: null, closed: false };
+          var date = d && d[1];
+          if (date && (!validDate(date) || (period !== "lifetime" && startMs(period, date) > now))) {
+            resolve({ ok: false, status: 400, json: function () { return Promise.resolve({ error: "bad_date" }); } });
+            return;
+          }
+          var count = 10, seed = 0, ebase = now, step = 5 * HOUR;
+          if (period !== "lifetime") {
+            var ref = date || civilOf(now);
+            body.periodStart = startMs(period, ref);
+            body.periodEnd = endMs(period, ref);
+            body.closed = body.periodEnd + 10 * 60000 <= now;
+            if (body.closed) {
+              seed = Math.floor(toUtc(startOf(period, ref)) / DAY) % 97;
+              ebase = body.periodEnd - 30 * 60000;
+              step = (body.periodEnd - body.periodStart) / 14;
+            } else if (period === "monthly" && !date) {
+              count = 0; // keeps the empty state reachable
+            }
+          }
+          body.entries = mockEntries(count, seed, ebase, step);
+          resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } });
         }
       }, 250);
     });
@@ -129,23 +222,30 @@
 
   function row(e) {
     var r = el("div", "lb-row");
-    var main = el("button", "lb-main");
-    main.type = "button";
+    // div, not button: the party names inside are links
+    var main = el("div", "lb-main");
+    main.setAttribute("role", "button");
+    main.tabIndex = 0;
     main.setAttribute("aria-expanded", "false");
     main.appendChild(el("span", "lb-rank", "#" + e.rank));
     var t = el("span", "lb-time", fmtTime(e.officialMs));
     t.style.color = tierColor(e.officialMs);
     main.appendChild(t);
-    main.appendChild(el("span", "lb-party", partyNames(e)));
+    main.appendChild(partyNode(e));
     var meta = el("span", "lb-meta");
     if (e.status === "UNVERIFIED") meta.appendChild(el("span", "lb-unv", "unverified"));
     meta.appendChild(el("span", null, rel(e.endedAt)));
     main.appendChild(meta);
     r.appendChild(main);
     r.appendChild(detailBlock(e));
-    main.addEventListener("click", function () {
+    function toggle() {
       var open = r.classList.toggle("open");
       main.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    main.addEventListener("click", toggle);
+    main.addEventListener("keydown", function (ev) {
+      if (ev.target !== main) return;
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); }
     });
     return r;
   }
@@ -155,7 +255,13 @@
     if (!host) return;
     var tabs = document.querySelectorAll("#lbTabs .feat-tab");
     var foot = document.getElementById("lbFoot");
+    var hist = document.getElementById("lbHist");
+    var prevBtn = document.getElementById("lbPrev");
+    var nextBtn = document.getElementById("lbNext");
+    var when = document.getElementById("lbWhen");
     var period = "daily";
+    var date = null; // civil date inside the wanted period; null = current period
+    var closedNote = ""; // from the last response
     var seq = 0;
 
     function state(msg) {
@@ -163,18 +269,77 @@
       foot.textContent = "";
     }
 
+    function today() { return civilOf(Date.now()); }
+    function isCurrent() { return !date || startOf(period, date) === startOf(period, today()); }
+
+    // Keep the date only while it is valid, not in the future, and not already the open period.
+    function normalizeDate() {
+      if (period === "lifetime" || !date || !validDate(date) || date > today() || startOf(period, date) === startOf(period, today())) date = null;
+    }
+
+    function syncUrl() {
+      var q = new URLSearchParams();
+      q.set("period", period);
+      if (period !== "lifetime" && date) q.set("date", date);
+      if (MOCK) q.set("mock", "1");
+      try { history.replaceState(null, "", "?" + q.toString()); } catch (err) { /* file:// etc. */ }
+    }
+
+    function renderBar() {
+      tabs.forEach(function (t) {
+        var on = t.dataset.period === period;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+      });
+      if (period === "lifetime") { hist.hidden = true; return; }
+      hist.hidden = false;
+      var ref = date || today(), cur = isCurrent();
+      prevBtn.setAttribute("aria-label", "Previous " + UNIT[period]);
+      nextBtn.setAttribute("aria-label", "Next " + UNIT[period]);
+      nextBtn.disabled = cur;
+      var small = el("small", null);
+      var nodes = [];
+      if (cur) {
+        nodes.push(el("span", "lb-live"), document.createTextNode(OPEN_LABEL[period]));
+        small.textContent = rangeLabel(period, ref) + " - resets in " + resetsIn(endMs(period, ref) - Date.now());
+      } else {
+        nodes.push(document.createTextNode(rangeLabel(period, ref)));
+        small.textContent = closedNote;
+      }
+      nodes.push(small);
+      when.replaceChildren.apply(when, nodes);
+    }
+
+    function go(newDate) {
+      date = newDate;
+      normalizeDate();
+      closedNote = "";
+      renderBar();
+      syncUrl();
+      load(true);
+    }
+
+    function step(dir) {
+      var s = shiftStart(period, startOf(period, date || today()), dir);
+      go(s);
+    }
+
     function load(initial) {
       var mine = ++seq;
       if (initial) state("Loading…");
-      api("/leaderboard?period=" + period + "&limit=10").then(function (res) {
+      var qs = "/leaderboard?period=" + period + "&limit=10" + (period !== "lifetime" && date ? "&date=" + date : "");
+      api(qs).then(function (res) {
         if (mine !== seq) return null;
         if (res.status === 503) { state("The leaderboard opens soon."); return null; }
+        if (res.status === 400) { state("That date isn't available."); return null; }
         if (!res.ok) throw new Error("http " + res.status);
         return res.json();
       }).then(function (data) {
         if (!data || mine !== seq) return;
+        closedNote = period === "lifetime" || isCurrent() ? "" : (data.closed ? "Final results" : "Results may still change");
+        renderBar();
         var entries = (data.entries || []).slice(0, 10);
-        if (!entries.length) { state("No runs yet — be the first!"); return; }
+        if (!entries.length) { state(isCurrent() ? "No runs yet - be the first!" : "No runs recorded in this period."); return; }
         var table = el("div", "lb-table");
         // keep expanded rows open across refreshes
         var openIds = {};
@@ -186,7 +351,7 @@
           table.appendChild(r);
         });
         host.replaceChildren(table);
-        foot.textContent = "Updates every minute · click a run for splits";
+        foot.textContent = isCurrent() ? "Updates every minute - click a run for splits" : "Use the arrows to browse other days, weeks and months";
       }).catch(function () {
         if (mine !== seq) return;
         if (initial || !host.querySelector(".lb-table")) state("Couldn't load the leaderboard. Retrying soon…");
@@ -196,15 +361,18 @@
     tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
         period = tab.dataset.period;
-        tabs.forEach(function (t) {
-          var on = t === tab;
-          t.setAttribute("aria-selected", on ? "true" : "false");
-          t.tabIndex = on ? 0 : -1;
-        });
-        load(true);
+        go(date); // keeps the date when it is not in the future; the server picks the period containing it
       });
     });
+    prevBtn.addEventListener("click", function () { step(-1); });
+    nextBtn.addEventListener("click", function () { if (!nextBtn.disabled) step(1); });
 
+    var qp = new URLSearchParams(location.search);
+    if (CATS.some(function (c) { return c.id === qp.get("period"); })) period = qp.get("period");
+    date = qp.get("date");
+    normalizeDate();
+    renderBar();
+    syncUrl();
     load(true);
     setInterval(function () { if (!document.hidden) load(false); }, 60000);
   }
