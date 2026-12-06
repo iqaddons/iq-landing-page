@@ -22,6 +22,7 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  function norm(u) { return String(u || "").replace(/-/g, "").toLowerCase(); }
   function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
   function fmtTime(ms) { return (ms / 1000).toFixed(2) + "s"; }
   function mockQuery() { return MOCK ? "&mock=1" : ""; }
@@ -88,8 +89,8 @@
       }, 250);
     });
   }
-  function api(path) {
-    return MOCK ? mockFetch(path) : fetch(API + path, { headers: { Accept: "application/json" } });
+  function api(path, signal) {
+    return MOCK ? mockFetch(path) : fetch(API + path, { headers: { Accept: "application/json" }, signal: signal });
   }
 
   function profileLink(uuid, name) {
@@ -148,7 +149,7 @@
     h.appendChild(per);
     h.appendChild(el("span", "pl" + (f.place === 1 ? " g" : ""), "#" + f.place));
     h.appendChild(el("span", "t", fmtTime(f.ms)));
-    var others = (f.members || []).filter(function (m) { return m.uuid !== uuid; });
+    var others = (f.members || []).filter(function (m) { return norm(m.uuid) !== norm(uuid); });
     var party = el("span", "pa");
     if (others.length) {
       party.appendChild(document.createTextNode("with "));
@@ -164,12 +165,12 @@
     return row;
   }
 
-  function render(root, p, held) {
+  function render(root, p, held, pageUuid) {
     document.title = (p.name || "Player") + " - IQ Addons";
     root.replaceChildren();
 
     var head = el("div", "pf-head");
-    head.appendChild(avatar(p.uuid));
+    head.appendChild(avatar(pageUuid));
     var info = el("div");
     info.appendChild(el("h1", "pf-name", p.name || "?"));
     var first = p.firstRunAt ? " - first run " + dayLabel(civilOf(p.firstRunAt), true) : "";
@@ -205,7 +206,6 @@
       tabs.forEach(function (t) {
         var on = t.dataset.f === filter;
         t.setAttribute("aria-selected", on ? "true" : "false");
-        t.tabIndex = on ? 0 : -1;
       });
       var list = finishes.filter(function (f) { return filter === "all" || f.category === filter; });
       if (!list.length) { table.replaceChildren(el("div", "lb-state", "No finishes in this category yet.")); return; }
@@ -267,9 +267,11 @@
     if (!uuid || !UUID_RE.test(uuid)) { root.replaceChildren(stateBox("No runs yet", true)); return; }
     uuid = uuid.toLowerCase();
 
-    var recordsP = api("/records").then(function (res) {
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    var recordsP = api("/records", ctl ? ctl.signal : undefined).then(function (res) {
       return res.ok ? res.json() : null;
-    }).then(function (d) { return d && d.records ? d.records : null; }).catch(function () { return null; });
+    }).then(function (d) { return d && d.records ? d.records : null; }).catch(function () { return null; }).then(function (v) { clearTimeout(timer); return v; });
 
     api("/player?uuid=" + encodeURIComponent(uuid)).then(function (res) {
       if (res.status === 404 || res.status === 400) { root.replaceChildren(stateBox("No runs yet", true)); return null; }
@@ -279,13 +281,13 @@
         return recordsP.then(function (recs) {
           var held = [];
           if (recs) {
-            var norm = uuid.replace(/-/g, "");
+            var want = norm(uuid);
             CATS.forEach(function (c) {
               var r = recs[c.id];
-              if (r && (r.party || []).some(function (m) { return m && typeof m.uuid === "string" && m.uuid.replace(/-/g, "").toLowerCase() === norm; })) held.push(c);
+              if (r && (r.party || []).some(function (m) { return m && typeof m.uuid === "string" && norm(m.uuid) === want; })) held.push(c);
             });
           }
-          render(root, p, held);
+          render(root, p, held, uuid);
         });
       });
     }).catch(function () {
