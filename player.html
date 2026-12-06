@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0b12" />
+  <title>Player - IQ Addons</title>
+  <meta name="description"
+    content="Player profile for the IQ Addons Infernal Kuudra leaderboard: points, finishes and favorite teammates." />
+  <link rel="canonical" href="https://www.kuudra.net/player.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IQ Addons" />
+  <meta property="og:url" content="https://www.kuudra.net/player.html" />
+  <meta property="og:title" content="Player - IQ Addons" />
+  <meta property="og:description" content="Player profile for the IQ Addons Infernal Kuudra leaderboard." />
+  <meta property="og:image" content="https://www.kuudra.net/assets/img/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" href="assets/img/logo.png" type="image/png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css?v=6" />
+</head>
+
+<body>
+  <!-- NAV -->
+  <header class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <div class="nav-left">
+          <a class="brand" href="index.html">
+            <img src="assets/img/logo.png" alt="" width="34" height="34">
+            <div>
+              <div class="title">IQ Addons</div>
+            </div>
+          </a>
+          <div class="lbs" id="lbs">
+            <button type="button" class="lbs-btn" id="lbsBtn" aria-haspopup="true" aria-expanded="false" aria-controls="lbsMenu">Leaderboards <span class="car" aria-hidden="true">&#9662;</span></button>
+            <div class="lbs-menu" id="lbsMenu" hidden>
+              <a href="leaderboard.html">Fastest Runs <span class="new-badge">NEW</span></a>
+              <a href="power-ranking.html">Power Ranking <span class="new-badge">NEW</span></a>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Sections">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#showcase">Showcase</a>
+          <a href="index.html#supporter">Supporter</a>
+          <a href="index.html#download">Download</a>
+        </nav>
+
+        <div class="nav-cta">
+          <a class="btn ghost" href="index.html#supporter">Supporter</a>
+          <a class="btn primary" href="https://modrinth.com/project/iq-addons" target="_blank" rel="noreferrer">Download</a>
+          <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
+        </div>
+      </div>
+
+      <div class="mobile" id="mobileMenu">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#showcase">Showcase</a>
+        <a href="index.html#supporter">Supporter</a>
+        <a href="index.html#download">Download</a>
+        <a href="leaderboard.html">Fastest Runs <span class="new-badge">NEW</span></a>
+        <a href="power-ranking.html">Power Ranking <span class="new-badge">NEW</span></a>
+        <a href="index.html">Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="lb-page">
+      <div class="container" id="pfRoot" aria-live="polite"><div class="lb-state">Loading…</div></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          © <span id="year"></span> IQ Addons · Made for Kuudra players
+          <div class="disclaimer">Not affiliated with Hypixel or Mojang.</div>
+        </div>
+        <div class="footer-links">
+          <a href="index.html#features">Features</a>
+          <a href="index.html#showcase">Showcase</a>
+          <a href="index.html#supporter">Supporter</a>
+          <a href="index.html#download">Download</a>
+          <a href="leaderboard.html">Fastest Runs <span class="new-badge">NEW</span></a>
+          <a href="power-ranking.html">Power Ranking <span class="new-badge">NEW</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/scripts.js?v=7" defer></script>
+  <script src="assets/js/player.js?v=1" defer></script>
+</body>
+
+</html>
