@@ -100,6 +100,76 @@ img {
   margin-top: 2px;
 }
 
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nav-left .brand { min-width: 0; }
+
+/* Leaderboards dropdown */
+.lbs { position: relative; }
+
+.lbs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  border: 1px solid #f5b13d;
+  background: radial-gradient(100% 100% at 10% 0%, rgba(255, 214, 102, .45), rgba(245, 150, 35, .22)), rgba(18, 16, 36, .55);
+  box-shadow: 0 18px 50px rgba(245, 166, 35, .20);
+  color: #fff;
+  font: 600 13px Inter, sans-serif;
+  cursor: pointer;
+}
+
+.lbs-btn:hover,
+.lbs-btn[aria-expanded="true"] {
+  border-color: #ffd166;
+  box-shadow: 0 18px 70px rgba(245, 166, 35, .30);
+}
+
+.lbs-btn:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+
+.lbs-btn .car { opacity: .8; font-size: 11px; transition: transform .15s ease; }
+.lbs-btn[aria-expanded="true"] .car { transform: rotate(180deg); }
+
+.lbs-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 190px;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid rgba(42, 36, 64, .95);
+  background: rgba(15, 12, 24, .97);
+  box-shadow: var(--shadow);
+  z-index: 60;
+}
+
+.lbs-menu[hidden] { display: none; }
+
+/* invisible bridge so hover is not lost crossing the gap under the button */
+.lbs-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 9px; }
+
+.lbs-menu a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--text);
+  font: 700 14px "Space Grotesk", Inter, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lbs-menu a:hover,
+.lbs-menu a:focus-visible,
+.lbs-menu a[aria-current="page"] { background: rgba(245, 166, 35, .10); }
+
+.lbs-menu .new-badge { margin-left: 6px; }
+
 .nav-links {
   display: flex;
   align-items: center;
@@ -612,6 +682,10 @@ footer {
 }
 
 @media (max-width: 520px) {
+  .nav-left { gap: 10px; }
+  .nav-left .brand > div { display: none; }
+  .lbs-menu { min-width: 170px; }
+
   .grid.features {
     grid-template-columns: 1fr;
   }

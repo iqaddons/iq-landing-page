@@ -16,6 +16,39 @@
       });
     });
 
+    /* Leaderboards dropdown: click toggles, hover opens on hover devices, Escape/outside click close */
+    (function() {
+      const wrap = document.getElementById("lbs");
+      const btn = document.getElementById("lbsBtn");
+      const menu = document.getElementById("lbsMenu");
+      if (!wrap || !btn || !menu) return;
+
+      const canHover = window.matchMedia("(hover: hover)");
+      let closeTimer = 0;
+      function set(open) {
+        clearTimeout(closeTimer);
+        menu.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      const isOpen = () => !menu.hidden;
+
+      btn.addEventListener("click", () => set(!isOpen()));
+      wrap.addEventListener("mouseenter", () => { if (canHover.matches) set(true); });
+      wrap.addEventListener("mouseleave", () => {
+        if (!canHover.matches) return;
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => set(false), 150);
+      });
+      document.addEventListener("click", e => { if (isOpen() && !wrap.contains(e.target)) set(false); });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && isOpen()) {
+          set(false);
+          btn.focus();
+        }
+      });
+      wrap.addEventListener("focusout", e => { if (isOpen() && !wrap.contains(e.relatedTarget)) set(false); });
+    })();
+
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener("click", (e) => {
         const href = anchor.getAttribute("href");
