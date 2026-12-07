@@ -1506,11 +1506,12 @@ a.dl-item:hover {
 .nav-links a:has(.new-badge) { display: inline-flex; align-items: center; gap: 6px; }
 .nav-links a:has(.new-badge) .new-badge { margin-left: 0; vertical-align: 0; }
 .post-hero .eyebrow { margin-right: -1.6px; }
-.feat-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.feat-sum .card { padding: 20px 22px; }
-.feat-sum h3 { margin: 0 0 6px; font: 700 18px "Space Grotesk", Inter, sans-serif; }
-.feat-sum p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
-.feat-sum .is-sup h3 { color: #f5c451; }
-.feat-sum .is-sup a { display: inline-block; margin-top: 10px; color: #f5c451; font-size: 14px; font-weight: 600; }
-@media (max-width: 860px) { .feat-sum { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) { .feat-sum { grid-template-columns: 1fr; } }
+.feat-list { max-width: 880px; margin: 0 auto; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.feat-row { display: grid; grid-template-columns: 180px 1fr auto; align-items: baseline; gap: 24px; padding: 20px 6px; border-top: 1px solid rgba(255, 255, 255, .07); color: inherit; text-decoration: none; }
+.feat-row h3 { margin: 0; font: 700 18px "Space Grotesk", Inter, sans-serif; }
+.feat-row p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+.feat-row.is-sup h3, .feat-go { color: #f5c451; }
+.feat-go { font-size: 14px; font-weight: 600; white-space: nowrap; }
+a.feat-row:hover .feat-go { text-decoration: underline; }
+@media (max-width: 640px) { .feat-row { grid-template-columns: 1fr; gap: 4px; } }
+.split.solo { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; }
