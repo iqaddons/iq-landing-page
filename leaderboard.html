@@ -26,7 +26,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=23" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=24" />
 </head>
 
 <body>
@@ -80,9 +80,15 @@
           </div>
         </div>
 
-        <div class="lb-views" id="lbViews" role="tablist" aria-label="Leaderboard">
-          <button role="tab" type="button" class="lb-view" data-view="runs" aria-selected="true" aria-controls="viewRuns">Fastest Runs</button>
-          <button role="tab" type="button" class="lb-view" data-view="power" aria-selected="false" aria-controls="viewPower">Power Ranking</button>
+        <div class="lb-top">
+          <div class="lb-views" id="lbViews" role="tablist" aria-label="Leaderboard">
+            <button role="tab" type="button" class="lb-view" data-view="runs" aria-selected="true" aria-controls="viewRuns">Fastest Runs</button>
+            <button role="tab" type="button" class="lb-view" data-view="power" aria-selected="false" aria-controls="viewPower">Power Ranking</button>
+          </div>
+          <div class="ps" id="playerSearch">
+            <input type="search" id="psInput" placeholder="Search a player" autocomplete="off" spellcheck="false" maxlength="16" aria-label="Search a player" aria-controls="psList" aria-expanded="false">
+            <div class="ps-list" id="psList" role="listbox" hidden></div>
+          </div>
         </div>
 
         <!-- Fastest Runs -->
@@ -171,6 +177,7 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
+  <script src="assets/js/player-search.js?v=1" defer></script>
 </body>
 
 </html>
