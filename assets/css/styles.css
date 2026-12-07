@@ -1487,3 +1487,5 @@ a.dl-item:hover {
   .post-pair { grid-template-columns: 1fr; }
   .post-sec { padding: 48px 0; }
 }
+.btn.is-disabled { opacity: .4; pointer-events: none; cursor: not-allowed; filter: grayscale(.6); }
+.post-testing { max-width: 560px; margin: 22px auto 0; text-align: left; }
