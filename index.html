@@ -28,7 +28,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=17" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=18" />
 </head>
 
 <body>
@@ -207,29 +207,19 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Something for every phase</h2>
-          <p>From supplies phase to boss phase, just turn on what you like. Plus a few general features too :)</p>
+          <h2>What IQ does</h2>
+          <p>A quick look at what you get. Everything is in the config, so turn on only what you want.</p>
         </div>
       </div>
 
-      <div class="feat-filters" role="tablist" aria-label="Filter features">
-        <button role="tab" class="feat-tab" data-filter="all" aria-selected="false" tabindex="-1">All</button>
-        <button role="tab" class="feat-tab" data-filter="supplies" aria-selected="true">Supplies</button>
-        <button role="tab" class="feat-tab" data-filter="build" aria-selected="false" tabindex="-1">Build</button>
-        <button role="tab" class="feat-tab" data-filter="boss" aria-selected="false" tabindex="-1">Boss</button>
-        <button role="tab" class="feat-tab" data-filter="trackers" aria-selected="false" tabindex="-1">Trackers</button>
-        <button role="tab" class="feat-tab" data-filter="general" aria-selected="false" tabindex="-1">General</button>
-        <button role="tab" class="feat-tab supporter" data-filter="supporter" aria-selected="false" tabindex="-1">
-          <svg class="li" width="14" height="14" aria-hidden="true"><use href="#li-sparkles" /></svg>Supporter</button>
+      <div class="feat-sum">
+        <div class="card"><h3>Supplies</h3><p>Waypoints for pearls, supplies, piles and etherwarps, plus timers and alerts so you always know where to go.</p></div>
+        <div class="card"><h3>Build</h3><p>Build holograms, fresh alerts and highlights so you never lose your team or Elle.</p></div>
+        <div class="card"><h3>Boss</h3><p>DPS, stun and skip spots, the real Kuudra HP and alerts for the things you can't miss.</p></div>
+        <div class="card"><h3>Trackers</h3><p>Profit per run, your personal best, phase splits and a chest counter.</p></div>
+        <div class="card"><h3>General</h3><p>Your own waypoints, party commands, auto requeue, Discord status and other small things that help.</p></div>
+        <div class="card is-sup"><h3>Supporter</h3><p>Helpers that do the boring parts for you, like Auto Croesus, pearl and swap helpers and auto refill.</p><a href="#supporter">See Supporter</a></div>
       </div>
-
-      <!-- Tiles are rendered from assets/js/features.js -->
-      <div class="feat-panel" id="featPanel" role="tabpanel" aria-label="Features">
-        <ul class="feat-grid" id="featGrid"></ul>
-        <a class="feat-unlock" id="featUnlock" href="#supporter" hidden>Unlock with Supporter
-          <svg class="li" width="14" height="14" aria-hidden="true"><use href="#li-arrow-right" /></svg></a>
-      </div>
-
     </div>
   </section>
 
@@ -397,8 +387,6 @@
       </div>
     </div>
   </footer>
-
-  <script src="assets/js/features.js?v=3" defer></script>
   <script src="assets/js/scripts.js?v=7" defer></script>
 </body>
 

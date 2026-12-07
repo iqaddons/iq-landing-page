@@ -1500,3 +1500,11 @@ a.dl-item:hover {
 .nav-links a:has(.new-badge) { display: inline-flex; align-items: center; gap: 6px; }
 .nav-links a:has(.new-badge) .new-badge { margin-left: 0; vertical-align: 0; }
 .post-hero .eyebrow { margin-right: -1.6px; }
+.feat-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.feat-sum .card { padding: 20px 22px; }
+.feat-sum h3 { margin: 0 0 6px; font: 700 18px "Space Grotesk", Inter, sans-serif; }
+.feat-sum p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.feat-sum .is-sup h3 { color: #f5c451; }
+.feat-sum .is-sup a { display: inline-block; margin-top: 10px; color: #f5c451; font-size: 14px; font-weight: 600; }
+@media (max-width: 860px) { .feat-sum { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .feat-sum { grid-template-columns: 1fr; } }
