@@ -26,7 +26,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=19" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20" />
 </head>
 
 <body>
@@ -102,7 +102,7 @@
       <div class="container">
         <div class="post-text center">
           <span class="post-num">02</span>
-          <h2>Check it in game</h2>
+          <h2>In game leaderboard</h2>
           <p>Type <code>/iq lb</code> and the top 10 shows up right in chat. Switch categories from the buttons at the bottom.</p>
           <p>Hover any run to see the whole thing: splits, supply times and fresh times.</p>
         </div>
@@ -154,23 +154,21 @@
     <!-- 06 -->
     <section class="post-sec">
       <div class="container">
-        <div class="post-row">
-          <div class="post-text">
-            <span class="post-num">06</span>
-            <h2>Power Ranking</h2>
-            <p>Getting #1 for a day is cool, but getting it day after day or week after week is way cooler, and a real flex.</p>
-            <p>When any category ends, every player in its top 10 gets points, and they go into the Power Ranking.</p>
-            <p>The Power Ranking never resets. While we test, unverified runs count too. At launch only verified runs will.</p>
-            <div class="post-note">
-              <b>Players and parties</b>
-              A party is the same 4 players, in any order. Swap one player and it counts as a new party. Only each party&#39;s best run in a category counts, and every player in it gets the full points. Lifetime never ends, so it doesn&#39;t give points.
-            </div>
-          </div>
-          <div class="pts-list">
-            <div class="pts-item" style="--c:#2ECC71"><span class="pts-cat">Daily</span><span class="pts-val"><b>10</b> for #1</span><span class="pts-low">1 for #10</span></div>
-            <div class="pts-item" style="--c:#C77DD0"><span class="pts-cat">Weekly</span><span class="pts-val"><b>100</b> for #1</span><span class="pts-low">10 for #10</span></div>
-            <div class="pts-item" style="--c:#8B6CFF"><span class="pts-cat">Monthly</span><span class="pts-val"><b>3,000</b> for #1</span><span class="pts-low">300 for #10</span></div>
-          </div>
+        <div class="post-text center">
+          <span class="post-num">06</span>
+          <h2>Power Ranking</h2>
+          <p>Getting #1 for a day is cool, but getting it day after day or week after week is way cooler, and a real flex.</p>
+          <p>When any category ends, every player in its top 10 gets points, and they go into the Power Ranking.</p>
+          <p>The Power Ranking never resets. While we test, unverified runs count too. At launch only verified runs will.</p>
+        </div>
+        <div class="pts-tiles">
+          <div class="pts-tile" style="--c:#2ECC71"><span>Daily</span><b>10</b><small>points for #1</small></div>
+          <div class="pts-tile" style="--c:#C77DD0"><span>Weekly</span><b>100</b><small>points for #1</small></div>
+          <div class="pts-tile" style="--c:#8B6CFF"><span>Monthly</span><b>3,000</b><small>points for #1</small></div>
+        </div>
+        <div class="post-note pts-note">
+          <b>Players and parties</b>
+          A party is the same 4 players. Only its best run in each category counts, and every player in it gets the points.
         </div>
         <div class="post-pair">
           <figure class="post-shot"><img src="assets/img/launch/power-players.jpg" alt="Power Ranking for players" loading="lazy"><figcaption>Best Players</figcaption></figure>
