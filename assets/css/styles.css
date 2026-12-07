@@ -1489,3 +1489,8 @@ a.dl-item:hover {
 }
 .btn.is-disabled { opacity: .4; pointer-events: none; cursor: not-allowed; filter: grayscale(.6); }
 .post-testing { max-width: 560px; margin: 22px auto 0; text-align: left; }
+.post-roles { margin: 26px auto 0; text-align: center; }
+.post-roles-label { display: block; margin-bottom: 12px; color: var(--muted); font: 600 14px "Space Grotesk", Inter, sans-serif; }
+.post-roles .roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.post-roles .role { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border-radius: 12px; background: #202024; border: 1px solid rgba(255, 255, 255, .06); color: #f2f3f5; font: 700 16px "gg sans", "Noto Sans", Inter, sans-serif; }
+.post-roles .role svg { width: 24px; height: 24px; flex: none; }
