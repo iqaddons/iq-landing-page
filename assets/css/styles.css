@@ -1497,3 +1497,6 @@ a.dl-item:hover {
 .post-shot.bare img { border: 0; box-shadow: none; border-radius: 0; background: none; }
 .post-text.center { max-width: 900px; }
 .post-text.center p { max-width: 700px; margin-left: auto; margin-right: auto; }
+.nav-links a:has(.new-badge) { display: inline-flex; align-items: center; gap: 6px; }
+.nav-links a:has(.new-badge) .new-badge { margin-left: 0; vertical-align: 0; }
+.post-hero .eyebrow { margin-right: -1.6px; }
