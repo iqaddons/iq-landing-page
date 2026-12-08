@@ -165,7 +165,7 @@
       party.appendChild(document.createTextNode("with "));
       others.forEach(function (m, i) {
         if (i) party.appendChild(document.createTextNode(", "));
-        party.appendChild(profileLink(m.uuid, m.name || "?"));
+        party.appendChild(profileLink(m.uuid, m.name || "Unknown"));
       });
     }
     h.appendChild(party);

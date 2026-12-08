@@ -83,7 +83,7 @@
   }
 
   function partyNames(e) {
-    return (e.party || []).map(function (p) { return p.name || "?"; }).join(", ");
+    return (e.party || []).map(function (p) { return p.name || "Unknown"; }).join(", ");
   }
 
   // Party names as profile links (plain text when a member has no uuid). Names go in via textContent.
@@ -91,7 +91,7 @@
     var box = el("span", "lb-party");
     (e.party || []).forEach(function (p, i) {
       if (i) box.appendChild(document.createTextNode(", "));
-      var name = p.name || "?";
+      var name = p.name || "Unknown";
       if (typeof p.uuid === "string" && p.uuid) {
         var a = el("a", null, name);
         a.href = "player.html?uuid=" + encodeURIComponent(p.uuid) + (MOCK ? "&mock=1" : "");
@@ -261,7 +261,7 @@
     if (!sup.length) box.appendChild(line(dash()));
     sup.forEach(function (s, i) {
       var label = el("span");
-      label.appendChild(colored(s.name || "?", MC.white));
+      label.appendChild(colored(s.name || "Unknown", MC.white));
       label.appendChild(colored(" (", MC.darkGray));
       label.appendChild(colored(String(i + 1), MC.gray));
       label.appendChild(colored("/", MC.darkGray));
@@ -276,7 +276,7 @@
     if (!fresh.length) box.appendChild(line(dash()));
     fresh.forEach(function (f) {
       var sec = Math.max(0, f.atMs - buildStart) / 1000;
-      box.appendChild(line(colored(f.name || "?", MC.white), colored(" - ", MC.darkGray), colored(sec.toFixed(2) + "s", freshColor(sec), true)));
+      box.appendChild(line(colored(f.name || "Unknown", MC.white), colored(" - ", MC.darkGray), colored(sec.toFixed(2) + "s", freshColor(sec), true)));
     });
     return box;
   }
