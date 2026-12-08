@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var API = "https://license.kuudra.net/api/v1/runs";
+  var API = (typeof window !== "undefined" && window.IQ_API) || "https://license.kuudra.net/api/v1/runs";
   var MOCK = typeof location !== "undefined" && new URLSearchParams(location.search).get("mock") === "1";
   var CATS = [
     { id: "daily", label: "Daily", color: "#FFE259" },
@@ -147,6 +147,10 @@
   }
   var OPEN_LABEL = { daily: "Today", weekly: "This week", monthly: "This month" };
   var UNIT = { daily: "day", weekly: "week", monthly: "month" };
+
+  if (typeof window !== "undefined") { // the Completions tab (completions.js) uses the same dates
+    window.IQDates = { civilOf: civilOf, validDate: validDate, startOf: startOf, shiftStart: shiftStart, endMs: endMs, rangeLabel: rangeLabel, resetsIn: resetsIn, OPEN_LABEL: OPEN_LABEL, UNIT: UNIT };
+  }
 
   if (typeof document === "undefined") { // node: expose the date helpers for checks
     module.exports = { civilOf: civilOf, validDate: validDate, startOf: startOf, shiftStart: shiftStart, startMs: startMs, endMs: endMs, rangeLabel: rangeLabel, resetsIn: resetsIn };
@@ -322,15 +326,16 @@
     var seq = 0;
     var view = "runs"; // "runs" or "power" (Power Ranking, run by power-ranking.js)
     var viewTabs = document.querySelectorAll("#lbViews .lb-view");
-    var panels = { runs: document.getElementById("viewRuns"), power: document.getElementById("viewPower") };
+    var panels = { runs: document.getElementById("viewRuns"), power: document.getElementById("viewPower"), completions: document.getElementById("viewCompletions") };
     var titleEl = document.getElementById("lbTitle"), subEl = document.getElementById("lbSub");
     var VIEW_TEXT = {
       runs: ["Fastest Infernal Kuudra Run", "Top 10 Infernal runs done with IQ Addons. Click a run to see its splits, supply times and fresh times.", "Kuudra Leaderboard - IQ Addons"],
-      power: ["Power Ranking", "Points from every Daily, Weekly and Monthly top 10, all added up. The more often you finish near the top, the higher you go.", "Power Ranking - IQ Addons"]
+      power: ["Power Ranking", "Points from every Daily, Weekly and Monthly top 10, all added up. The more often you finish near the top, the higher you go.", "Power Ranking - IQ Addons"],
+      completions: ["Most Infernal Completions", "Every Infernal you complete with IQ counts, no matter the time. The top 10 of each Daily, Weekly and Monthly get Power Ranking points too.", "Completions - IQ Addons"]
     };
 
     function showView(v) {
-      if (!panels.power) v = "runs";
+      if (!panels[v]) v = "runs";
       view = v;
       viewTabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.view === v ? "true" : "false"); });
       Object.keys(panels).forEach(function (k) { if (panels[k]) panels[k].hidden = k !== v; });
@@ -338,7 +343,8 @@
       if (subEl) subEl.textContent = VIEW_TEXT[v][1];
       document.title = VIEW_TEXT[v][2];
       if (v === "runs") syncUrl();
-      else if (window.IQPower) window.IQPower.show(); // not loaded yet on first paint: it starts itself when visible
+      else if (v === "power" && window.IQPower) window.IQPower.show(); // not loaded yet on first paint: it starts itself when visible
+      else if (v === "completions" && window.IQCompletions) window.IQCompletions.show();
     }
     viewTabs.forEach(function (t) {
       t.addEventListener("click", function () {
@@ -459,7 +465,7 @@
     date = qp.get("date");
     normalizeDate();
     renderBar();
-    showView(qp.get("view") === "power" ? "power" : "runs");
+    showView(qp.get("view") === "power" || qp.get("view") === "completions" ? qp.get("view") : "runs");
     load(true);
     setInterval(function () { if (!document.hidden && view === "runs") load(false); }, 60000);
   }

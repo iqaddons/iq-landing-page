@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var API = "https://license.kuudra.net/api/v1/runs";
+  var API = (typeof window !== "undefined" && window.IQ_API) || "https://license.kuudra.net/api/v1/runs";
   var MOCK = new URLSearchParams(location.search).get("mock") === "1";
   var NAME = /^[A-Za-z0-9_]{2,16}$/;
   var MOCK_NAMES = ["DarkJota", "bnrs", "RatVoid", "Bubes", "Celone", "waru_y", "Xarxov", "paybackee", "FalseBxnned", "Mitochardrion"];

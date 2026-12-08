@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var API = "https://license.kuudra.net/api/v1/runs";
+  var API = (typeof window !== "undefined" && window.IQ_API) || "https://license.kuudra.net/api/v1/runs";
   var MOCK = new URLSearchParams(location.search).get("mock") === "1";
   var PAGE = 50;
 

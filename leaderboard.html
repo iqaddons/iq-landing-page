@@ -83,6 +83,7 @@
         <div class="lb-top">
           <div class="lb-views" id="lbViews" role="tablist" aria-label="Leaderboard">
             <button role="tab" type="button" class="lb-view" data-view="runs" aria-selected="true" aria-controls="viewRuns">Fastest Runs</button>
+            <button role="tab" type="button" class="lb-view" data-view="completions" aria-selected="false" aria-controls="viewCompletions">Completions</button>
             <button role="tab" type="button" class="lb-view" data-view="power" aria-selected="false" aria-controls="viewPower">Power Ranking</button>
           </div>
           <div class="ps" id="playerSearch">
@@ -119,6 +120,31 @@
           </div>
         </div>
 
+        <!-- Completions -->
+        <div id="viewCompletions" role="tabpanel" hidden>
+          <div class="lb-bar">
+            <div class="feat-filters" id="cpTabs" role="tablist" aria-label="Completions period">
+              <button role="tab" class="feat-tab" data-period="daily" aria-selected="true">Daily</button>
+              <button role="tab" class="feat-tab" data-period="weekly" aria-selected="false" tabindex="-1">Weekly</button>
+              <button role="tab" class="feat-tab" data-period="monthly" aria-selected="false" tabindex="-1">Monthly</button>
+            </div>
+            <div class="lb-hist">
+              <button type="button" id="cpPrev" aria-label="Previous day">&#9664;&#xFE0E;</button>
+              <div class="lb-when" id="cpWhen" aria-live="polite"></div>
+              <button type="button" id="cpNext" aria-label="Next day" disabled>&#9654;&#xFE0E;</button>
+            </div>
+          </div>
+
+          <div id="cpBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
+          <div class="lb-foot" id="cpFoot"></div>
+
+          <h3 class="how-title">Frequently Asked Questions</h3>
+          <div class="how">
+            <div class="card"><h4>What counts?</h4><p>Every Infernal you complete with IQ on, fast or slow. Only your own IQ counts you, so teammates need IQ to show up here too.</p></div>
+            <div class="card"><h4>Do I get anything?</h4><p>The top 10 of each Daily, Weekly and Monthly get Power Ranking points, same as the fastest runs. No nick color or icon for this one.</p></div>
+          </div>
+        </div>
+
         <!-- Power Ranking -->
         <div id="viewPower" role="tabpanel" hidden>
           <div class="lb-bar">
@@ -134,7 +160,7 @@
 
           <h3 class="how-title">Frequently Asked Questions</h3>
           <div class="how">
-            <div class="card"><h4>How do I get points?</h4><p>Finish in the top 10 of the Daily, Weekly or Monthly category. When it ends, you get points by place:</p>
+            <div class="card"><h4>How do I get points?</h4><p>Finish in the top 10 of a Daily, Weekly or Monthly, for fastest runs or for most completions. When it ends, you get points by place:</p>
               <div class="pts-wrap"><table class="pts-table">
                 <tr><th></th><th>#1</th><th>#2</th><th>…</th><th>#10</th></tr>
                 <tr><td>Daily</td><td>10</td><td>9</td><td>…</td><td>1</td></tr>
@@ -177,7 +203,9 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <script src="assets/js/player-search.js?v=1" defer></script>
+  <!-- Preview: on localhost only, shows the hidden main and loads these. At launch use plain script tags instead. -->
+  <script src="assets/js/preview.js?v=1" data-scripts="assets/js/leaderboard.js?v=7,assets/js/power-ranking.js?v=4,assets/js/completions.js?v=1" defer></script>
+  <script src="assets/js/player-search.js?v=2" defer></script>
 </body>
 
 </html>

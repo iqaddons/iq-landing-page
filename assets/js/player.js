@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var API = "https://license.kuudra.net/api/v1/runs";
+  var API = (typeof window !== "undefined" && window.IQ_API) || "https://license.kuudra.net/api/v1/runs";
   var QP = new URLSearchParams(location.search);
   var MOCK = QP.get("mock") === "1";
   var MOCK_EMPTY = MOCK && QP.get("empty") === "1";
@@ -61,7 +61,8 @@
         { category: "daily", periodStart: dayMs(2026, 12, 5), place: 4, ms: 57250, runId: "r2", points: 7, members: [{ uuid: uuid, name: "YourAverageNon" }, bnrs, bubes, xar] },
         { category: "daily", periodStart: dayMs(2026, 12, 4), place: 2, ms: 56930, runId: "r3", points: 9, members: [{ uuid: uuid, name: "YourAverageNon" }, harry, bubes, celone] },
         { category: "weekly", periodStart: dayMs(2026, 11, 23), place: 1, ms: 57400, runId: "r4", points: 100, members: [{ uuid: uuid, name: "YourAverageNon" }, bubes, celone, waru] },
-        { category: "monthly", periodStart: dayMs(2026, 11, 1), place: 3, ms: 56930, runId: "r5", points: 2400, members: [{ uuid: uuid, name: "YourAverageNon" }, harry, bubes, celone] }
+        { category: "monthly", periodStart: dayMs(2026, 11, 1), place: 3, ms: 56930, runId: "r5", points: 2400, members: [{ uuid: uuid, name: "YourAverageNon" }, harry, bubes, celone] },
+        { kind: "completions", category: "daily", periodStart: dayMs(2026, 12, 5), place: 2, ms: 0, count: 38, runId: 0, points: 9, members: [{ uuid: uuid, name: "YourAverageNon" }] }
       ],
       partners: [
         { uuid: mu(1), name: "Bubes", runs: 11 }, { uuid: mu(2), name: "Celone", runs: 9 },
@@ -137,7 +138,8 @@
 
   function finishRow(f, uuid) {
     var civil = civilOf(f.periodStart);
-    var href = "leaderboard.html?period=" + encodeURIComponent(f.category) + "&date=" + civil + mockQuery();
+    var completions = f.kind === "completions";
+    var href = "leaderboard.html?" + (completions ? "view=completions&" : "") + "period=" + encodeURIComponent(f.category) + "&date=" + civil + mockQuery();
     var cat = CATS.filter(function (c) { return c.id === f.category; })[0];
     var row = el("div", "lb-row hist-row");
     var h = el("div", "hist");
@@ -148,10 +150,12 @@
     per.appendChild(pa);
     h.appendChild(per);
     h.appendChild(el("span", "pl" + (f.place === 1 ? " g" : ""), "#" + f.place));
-    h.appendChild(el("span", "t", fmtTime(f.ms)));
-    var others = (f.members || []).filter(function (m) { return norm(m.uuid) !== norm(uuid); });
+    h.appendChild(el("span", "t", completions ? fmtNum(f.count) + (f.count === 1 ? " run" : " runs") : fmtTime(f.ms)));
+    var others = completions ? [] : (f.members || []).filter(function (m) { return norm(m.uuid) !== norm(uuid); });
     var party = el("span", "pa");
-    if (others.length) {
+    if (completions) {
+      party.appendChild(document.createTextNode("Most completions"));
+    } else if (others.length) {
       party.appendChild(document.createTextNode("with "));
       others.forEach(function (m, i) {
         if (i) party.appendChild(document.createTextNode(", "));

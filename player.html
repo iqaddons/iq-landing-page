@@ -69,6 +69,13 @@
     </div>
   </header>
 
+  <!-- Player profile is off until launch: unhide this main, drop the "Coming soon" one below and load player.js -->
+  <main hidden>
+    <section class="lb-page">
+      <div class="container" id="pfRoot" aria-live="polite"><div class="lb-state">Loading…</div></div>
+    </section>
+  </main>
+
   <main>
     <section class="lb-page">
       <div class="container">
@@ -96,6 +103,8 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
+  <!-- Preview: on localhost only, shows the hidden main and loads these. At launch use plain script tags instead. -->
+  <script src="assets/js/preview.js?v=1" data-scripts="assets/js/player.js?v=3" defer></script>
 </body>
 
 </html>
