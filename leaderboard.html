@@ -26,7 +26,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=24" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=25" />
 </head>
 
 <body>
@@ -85,6 +85,7 @@
             <button role="tab" type="button" class="lb-view" data-view="runs" aria-selected="true" aria-controls="viewRuns">Fastest Runs</button>
             <button role="tab" type="button" class="lb-view" data-view="completions" aria-selected="false" aria-controls="viewCompletions">Completions</button>
             <button role="tab" type="button" class="lb-view" data-view="power" aria-selected="false" aria-controls="viewPower">Power Ranking</button>
+            <button role="tab" type="button" class="lb-view" data-view="stats" aria-selected="false" aria-controls="viewStats">Stats</button>
           </div>
           <div class="ps" id="playerSearch">
             <input type="search" id="psInput" placeholder="Search a player" autocomplete="off" spellcheck="false" maxlength="16" aria-label="Search a player" aria-controls="psList" aria-expanded="false">
@@ -172,6 +173,37 @@
             <div class="card"><h4>Do points ever reset?</h4><p>Never, there are no seasons. Lifetime gives no points. Same points? Sorted by name.</p></div>
           </div>
         </div>
+
+        <!-- Stats -->
+        <div id="viewStats" role="tabpanel" hidden>
+          <div class="lb-bar">
+            <div class="feat-filters" id="stTabs" role="tablist" aria-label="Stat">
+              <button role="tab" class="feat-tab" data-stat="run" aria-selected="true">Run Time</button>
+              <button role="tab" class="feat-tab" data-stat="pull" aria-selected="false" tabindex="-1">Pull Time</button>
+              <button role="tab" class="feat-tab" data-stat="supply" aria-selected="false" tabindex="-1">Supply Pickup</button>
+              <button role="tab" class="feat-tab" data-stat="place" aria-selected="false" tabindex="-1">Supply Placement</button>
+              <button role="tab" class="feat-tab" data-stat="rpd" aria-selected="false" tabindex="-1">Runs Per Day</button>
+              <button role="tab" class="feat-tab" data-stat="top10" aria-selected="false" tabindex="-1">Top Leaderboards</button>
+              <button role="tab" class="feat-tab" data-stat="streak" aria-selected="false" tabindex="-1">Streak</button>
+            </div>
+            <div class="lb-hist">
+              <button type="button" id="stPrev" aria-label="Previous page" disabled>&#9664;&#xFE0E;</button>
+              <div class="lb-when" id="stWhen" aria-live="polite"></div>
+              <button type="button" id="stNext" aria-label="Next page" disabled>&#9654;&#xFE0E;</button>
+            </div>
+          </div>
+
+          <div id="stBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
+          <div class="lb-foot" id="stFoot"></div>
+
+          <h3 class="how-title">Frequently Asked Questions</h3>
+          <div class="how">
+            <div class="card"><h4>What is this?</h4><p>Stats from every Infernal you finish with IQ, fast or slow, since you started. They're just for fun: no points, no nick color.</p></div>
+            <div class="card"><h4>Why am I not on the list?</h4><p>The averages need 20 runs before you show up. Your profile shows your numbers from the first run.</p></div>
+            <div class="card"><h4>How are the averages counted?</h4><p>Your own IQ measures your run time, second supply, supply placement and Rend pulls. The best and worst 10% are left out, so one weird run doesn't change much.</p></div>
+            <div class="card"><h4>What about the streak?</h4><p>Days in a row you made a Daily top 10, for fastest runs or completions. The list shows your best streak and the one going now.</p></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -204,7 +236,7 @@
 
   <script src="assets/js/scripts.js?v=7" defer></script>
   <!-- Preview: on localhost only, shows the hidden main and loads these. At launch use plain script tags instead. -->
-  <script src="assets/js/preview.js?v=1" data-scripts="assets/js/leaderboard.js?v=7,assets/js/power-ranking.js?v=4,assets/js/completions.js?v=1" defer></script>
+  <script src="assets/js/preview.js?v=1" data-scripts="assets/js/leaderboard.js?v=8,assets/js/power-ranking.js?v=4,assets/js/completions.js?v=1,assets/js/stats.js?v=1" defer></script>
   <script src="assets/js/player-search.js?v=2" defer></script>
 </body>
 

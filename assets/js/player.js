@@ -67,7 +67,13 @@
       partners: [
         { uuid: mu(1), name: "Bubes", runs: 11 }, { uuid: mu(2), name: "Celone", runs: 9 },
         { uuid: mu(3), name: "waru_y", runs: 6 }, { uuid: mu(9), name: "<img src=x onerror=alert(1)>", runs: 2 }
-      ]
+      ],
+      stats: {
+        minRuns: 20, totalRuns: 412,
+        run: { value: 61200, n: 412, rank: 4 }, pull: { value: 4310, n: 37, rank: null }, supply: null,
+        place: { value: 1620, n: 150, rank: 2 }, rpd: { value: 8.5, n: 412, rank: 7 },
+        top10: { value: 12, n: 12, rank: 5 }, streak: { value: 5, n: 2, rank: 1 }
+      }
     };
   }
   function mockFetch(path) {
@@ -230,6 +236,7 @@
     split.appendChild(left);
 
     var side = el("div", "side");
+    side.appendChild(statsCard(p.stats));
     var c1 = el("div", "card");
     c1.appendChild(el("h3", "pf-h", "Points by category"));
     var ul = el("ul");
@@ -262,6 +269,51 @@
     split.appendChild(side);
     root.appendChild(split);
     draw();
+  }
+
+  var STAT_ROWS = [
+    ["run", "Run Time Average", ["run", "runs"]],
+    ["pull", "Pull Time Average", ["pull", "pulls"]],
+    ["supply", "Supply Pickup Average", ["run", "runs"]],
+    ["place", "Supply Placement Average", ["placement", "placements"]],
+    ["top10", "Top Leaderboards", null],
+    ["streak", "Leaderboard Streak", null]
+  ];
+  function plural(n, w) { return fmtNum(n) + " " + (Number(n) === 1 ? w[0] : w[1]); }
+
+  /** Player stats card: total runs, the averages with how many samples each one has, top 10s and streak. */
+  function statsCard(s) {
+    var card = el("div", "card");
+    card.appendChild(el("h3", "pf-h", "Stats"));
+    if (!s) { card.appendChild(el("div", "lb-foot", "No stats yet.")); return card; }
+    var ul = el("ul");
+    function item(label, detail, value) {
+      var li = el("li");
+      var left = el("span", null, label);
+      if (detail) left.appendChild(el("small", "pf-stat-sub", detail));
+      li.appendChild(left);
+      li.appendChild(value == null ? el("span", null, "no data yet") : el("b", null, value));
+      ul.appendChild(li);
+      return li;
+    }
+    item("Total Runs", s.rpd ? s.rpd.value + " a day" : "", fmtNum(s.totalRuns));
+    STAT_ROWS.forEach(function (d) {
+      var v = s[d[0]];
+      if (!v) { item(d[1], "", null); return; }
+      var shown = d[2] ? (v.value / 1000).toFixed(2) + "s"
+        : d[0] === "top10" ? plural(v.value, ["time", "times"]) : plural(v.value, ["day", "days"]);
+      var detail = d[2] ? plural(v.n, d[2]) : d[0] === "streak" && v.n > 0 ? "now " + v.n : "";
+      if (v.rank) detail += (detail ? " - " : "") + "#" + v.rank;
+      var li = item(d[1], detail, shown);
+      if (d[2]) li.title = "Average of " + plural(v.n, d[2]) + " tracked by IQ. The best and worst 10% are left out.";
+    });
+    card.appendChild(ul);
+    var more = el("a", null, "See the rankings");
+    more.href = "leaderboard.html?view=stats" + (MOCK ? "&mock=1" : "");
+    var f = el("div", "lb-foot");
+    f.appendChild(more);
+    card.appendChild(f);
+    return card;
   }
 
   function init() {
