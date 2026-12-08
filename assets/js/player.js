@@ -272,10 +272,10 @@
   }
 
   var STAT_ROWS = [
-    ["run", "Run Time Average", ["run", "runs"]],
-    ["pull", "Pull Time Average", ["pull", "pulls"]],
-    ["supply", "Supply Pickup Average", ["run", "runs"]],
-    ["place", "Supply Placement Average", ["placement", "placements"]],
+    ["run", "Avg Run Time", ["run", "runs"]],
+    ["pull", "Avg Pull Time", ["pull", "pulls"]],
+    ["supply", "Avg Supply Pickup", ["run", "runs"]],
+    ["place", "Avg Supply Placement", ["placement", "placements"]],
     ["top10", "Top Leaderboards", null],
     ["streak", "Leaderboard Streak", null]
   ];
