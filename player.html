@@ -3,7 +3,6 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#0b0b12" />
   <title>Player - IQ Addons</title>
@@ -69,26 +68,12 @@
     </div>
   </header>
 
-  <!-- Player profile is off until launch: unhide this main, drop the "Coming soon" one below and load player.js -->
-  <main hidden>
+  <main>
     <section class="lb-page">
       <div class="container" id="pfRoot" aria-live="polite"><div class="lb-state">Loading…</div></div>
     </section>
   </main>
 
-  <main>
-    <section class="lb-page">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Coming soon</h2>
-            <p>The Kuudra leaderboard isn't out yet. Check back soon!</p>
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-bottom:120px"><a class="btn primary" href="leaderboard-launch.html">Read about it</a><a class="btn ghost" href="index.html">Back to home</a></div>
-      </div>
-    </section>
-  </main>
 
   <!-- FOOTER -->
   <footer>
@@ -103,8 +88,7 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <!-- Preview: on localhost only, shows the hidden main and loads these. At launch use plain script tags instead. -->
-  <script src="assets/js/preview.js?v=1" data-scripts="assets/js/player.js?v=6" defer></script>
+  <script src="assets/js/player.js?v=6" defer></script>
 </body>
 
 </html>

@@ -3,7 +3,6 @@
 
 <head>
   <meta charset="utf-8" />
-  <meta name="robots" content="noindex" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#0b0b12" />
   <title>Kuudra Leaderboard - IQ Addons</title>
@@ -69,8 +68,7 @@
     </div>
   </header>
 
-  <!-- Leaderboard is off until launch: unhide this main, drop the "Coming soon" one below and restore the scripts -->
-  <main hidden>
+  <main>
     <section class="lb-page">
       <div class="container">
         <div class="section-head">
@@ -208,19 +206,6 @@
     </section>
   </main>
 
-  <main>
-    <section class="lb-page">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Coming soon</h2>
-            <p>The Kuudra leaderboard isn't out yet. Check back soon!</p>
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-bottom:120px"><a class="btn primary" href="leaderboard-launch.html">Read about it</a><a class="btn ghost" href="index.html">Back to home</a></div>
-      </div>
-    </section>
-  </main>
 
   <!-- FOOTER -->
   <footer>
@@ -235,8 +220,10 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <!-- Preview: on localhost only, shows the hidden main and loads these. At launch use plain script tags instead. -->
-  <script src="assets/js/preview.js?v=1" data-scripts="assets/js/leaderboard.js?v=9,assets/js/power-ranking.js?v=4,assets/js/completions.js?v=1,assets/js/stats.js?v=1" defer></script>
+  <script src="assets/js/leaderboard.js?v=9" defer></script>
+  <script src="assets/js/power-ranking.js?v=4" defer></script>
+  <script src="assets/js/completions.js?v=1" defer></script>
+  <script src="assets/js/stats.js?v=1" defer></script>
   <script src="assets/js/player-search.js?v=2" defer></script>
 </body>
 
