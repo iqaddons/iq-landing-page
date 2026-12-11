@@ -1508,12 +1508,12 @@ a.dl-item:hover {
 .nav-links a:has(.new-badge) { display: inline-flex; align-items: center; gap: 6px; }
 .nav-links a:has(.new-badge) .new-badge { margin-left: 0; vertical-align: 0; }
 .post-hero .eyebrow { margin-right: -1.6px; }
-.feat-list { max-width: 880px; margin: 0 auto; border-bottom: 1px solid rgba(255, 255, 255, .07); }
-.feat-row { display: grid; grid-template-columns: 180px 1fr auto; align-items: baseline; gap: 24px; padding: 20px 6px; border-top: 1px solid rgba(255, 255, 255, .07); color: inherit; text-decoration: none; }
-.feat-row h3 { margin: 0; font: 700 18px "Space Grotesk", Inter, sans-serif; }
+.feat-list { max-width: 880px; margin: 0 auto; border-bottom: 1px solid rgba(255, 255, 255, .07); text-align: left; }
+.feat-row { display: grid; grid-template-columns: 140px 1fr 110px; align-items: center; gap: 28px; padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .07); color: inherit; text-decoration: none; }
+.feat-row h3 { margin: 0; font: 600 17px Inter, sans-serif; letter-spacing: -0.2px; }
 .feat-row p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.6; }
 .feat-row.is-sup h3, .feat-go { color: #f5c451; }
-.feat-go { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.feat-go { font-size: 14px; font-weight: 600; white-space: nowrap; justify-self: end; }
 a.feat-row:hover .feat-go { text-decoration: underline; }
 @media (max-width: 640px) { .feat-row { grid-template-columns: 1fr; gap: 4px; } }
 .split.solo { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; }
@@ -1546,3 +1546,20 @@ a.feat-row:hover .feat-go { text-decoration: underline; }
 .ps-item img { border-radius: 4px; image-rendering: pixelated; }
 .ps-none { padding: 10px; color: var(--muted); font-size: 13px; }
 @media (max-width: 560px) { .ps { width: 100%; } }
+
+/* Supporter card (home) */
+.sup-card { max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 26px 28px; border-radius: 16px; border: 1px solid rgba(139, 92, 255, .35); background: rgba(20, 16, 34, .6); text-align: left; }
+.sup-main h3 { margin: 12px 0 8px; font: 700 20px "Space Grotesk", Inter, sans-serif; }
+.sup-main p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.sup-steps { padding-left: 32px; border-left: 1px solid rgba(255, 255, 255, .07); }
+.sup-steps h4 { margin: 2px 0 8px; font-size: 14px; }
+.sup-steps ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+.sup-steps a { color: var(--primary2); text-decoration: underline; text-underline-offset: 2px; }
+.sup-note { margin: 14px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.sup-note strong { color: var(--text); }
+@media (max-width: 760px) {
+  .sup-card { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+  .sup-steps { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+  .feat-row { grid-template-columns: 1fr; gap: 4px; }
+  .feat-go { justify-self: start; }
+}
