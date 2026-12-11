@@ -1582,3 +1582,19 @@ a.feat-row:hover .feat-go { text-decoration: underline; }
 .lb-link { padding: 0; border: 0; background: none; color: var(--primary2); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .lb-link:hover { color: var(--text); }
 .lb-ago { min-width: 64px; text-align: right; }
+
+/* Fastest Runs: one-run-per-party switch and pages */
+.lb-switch { display: inline-flex; align-items: center; gap: 9px; margin-right: auto; margin-left: 4px; color: var(--muted); font: 500 13.5px Inter, sans-serif; cursor: pointer; user-select: none; }
+.lb-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.lb-switch-ui { position: relative; width: 34px; height: 20px; border-radius: 999px; background: rgba(255, 255, 255, .12); transition: background .15s ease; }
+.lb-switch-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #cfc9e6; transition: transform .15s ease; }
+.lb-switch input:checked + .lb-switch-ui { background: rgba(139, 92, 255, .75); }
+.lb-switch input:checked + .lb-switch-ui::after { transform: translateX(14px); background: #fff; }
+.lb-switch input:focus-visible + .lb-switch-ui { outline: 2px solid var(--primary); outline-offset: 2px; }
+.lb-switch:hover { color: var(--text); }
+.lb-pager { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; }
+.lb-pager[hidden] { display: none; }
+.lb-pager span { min-width: 96px; text-align: center; color: var(--text); font: 600 13px "Space Grotesk", Inter, sans-serif; }
+.lb-pager button { width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(42, 36, 64, .85); background: rgba(18, 16, 36, .55); color: var(--muted); font-size: 13px; cursor: pointer; }
+.lb-pager button:hover { color: var(--text); }
+.lb-pager button[disabled] { opacity: .35; cursor: default; }

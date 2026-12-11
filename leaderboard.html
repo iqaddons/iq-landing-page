@@ -25,7 +25,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=27" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=28" />
 </head>
 
 <body>
@@ -101,6 +101,7 @@
               <button role="tab" class="feat-tab" data-period="monthly" aria-selected="false" tabindex="-1">Monthly</button>
               <button role="tab" class="feat-tab" data-period="lifetime" aria-selected="false" tabindex="-1">Lifetime</button>
             </div>
+            <label class="lb-switch"><input type="checkbox" id="lbUnique" checked><span class="lb-switch-ui" aria-hidden="true"></span>One run per party</label>
             <div class="lb-hist" id="lbHist">
               <button type="button" id="lbPrev" aria-label="Previous day">&#9664;&#xFE0E;</button>
               <div class="lb-when" id="lbWhen" aria-live="polite"></div>
@@ -109,6 +110,11 @@
           </div>
 
           <div id="lbBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
+          <div class="lb-pager" id="lbPager" hidden>
+            <button type="button" id="lbPgPrev" aria-label="Previous page">&#9664;&#xFE0E;</button>
+            <span id="lbPgInfo" aria-live="polite"></span>
+            <button type="button" id="lbPgNext" aria-label="Next page">&#9654;&#xFE0E;</button>
+          </div>
           <div class="lb-foot" id="lbFoot"></div>
 
           <h3 class="how-title">Frequently Asked Questions</h3>
@@ -223,7 +229,7 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <script src="assets/js/leaderboard.js?v=10" defer></script>
+  <script src="assets/js/leaderboard.js?v=11" defer></script>
   <script src="assets/js/power-ranking.js?v=4" defer></script>
   <script src="assets/js/completions.js?v=1" defer></script>
   <script src="assets/js/stats.js?v=1" defer></script>

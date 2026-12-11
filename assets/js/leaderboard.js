@@ -218,7 +218,12 @@
               count = 0; // keeps the empty state reachable
             }
           }
-          body.entries = mockEntries(count, seed, ebase, step);
+          if (count) count = /unique=0/.test(path) ? 23 : 14; // more than one page, fewer with one run per party
+          var off = +((/offset=(\d+)/.exec(path) || [])[1] || 0);
+          body.unique = !/unique=0/.test(path);
+          body.offset = off;
+          body.total = count;
+          body.entries = mockEntries(count, seed, ebase, step).slice(off, off + 10);
           resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } });
         }
       }, 250);
@@ -332,6 +337,11 @@
     var period = "daily";
     var date = null; // civil date inside the wanted period; null = current period
     var closedNote = ""; // from the last response
+    var unique = true; // one run per party (what Power Ranking scores); off = every run
+    var page = 0; // 10 runs a page
+    var uniqueBox = document.getElementById("lbUnique");
+    var pager = document.getElementById("lbPager"), pgInfo = document.getElementById("lbPgInfo");
+    var pgPrev = document.getElementById("lbPgPrev"), pgNext = document.getElementById("lbPgNext");
     var seq = 0;
     var view = "runs"; // "runs" or "power" (Power Ranking, run by power-ranking.js)
     var viewTabs = document.querySelectorAll("#lbViews .lb-view");
@@ -389,6 +399,8 @@
       var q = new URLSearchParams();
       q.set("period", period);
       if (period !== "lifetime" && date) q.set("date", date);
+      if (!unique) q.set("all", "1");
+      if (page > 0) q.set("page", String(page + 1));
       if (MOCK) q.set("mock", "1");
       try { history.replaceState(null, "", "?" + q.toString()); } catch (err) { /* file:// etc. */ }
     }
@@ -420,6 +432,7 @@
 
     function go(newDate) {
       date = newDate;
+      page = 0;
       normalizeDate();
       closedNote = "";
       renderBar();
@@ -435,7 +448,8 @@
     function load(initial) {
       var mine = ++seq;
       if (initial) state("Loading…");
-      var qs = "/leaderboard?period=" + period + "&limit=10" + (period !== "lifetime" && date ? "&date=" + date : "");
+      var qs = "/leaderboard?period=" + period + "&limit=10" + (period !== "lifetime" && date ? "&date=" + date : "") +
+        "&unique=" + (unique ? "1" : "0") + (page > 0 ? "&offset=" + page * 10 : "");
       api(qs).then(function (res) {
         if (mine !== seq) return null;
         if (res.status === 503) { state("The leaderboard opens soon."); return null; }
@@ -449,17 +463,23 @@
         closedNote = period === "lifetime" || isCurrent() ? "" : (data.closed ? "Final results" : "Results may still change");
         renderBar();
         var entries = (data.entries || []).slice(0, 10);
+        if (!entries.length && page > 0) { page = 0; syncUrl(); load(true); return; } // the list got shorter
+        renderPager(typeof data.total === "number" ? data.total : null);
         if (!entries.length) { state(isCurrent() ? "No runs yet - be the first!" : "No runs recorded in this period."); return; }
         var table = el("div", "lb-table");
         // keep expanded rows open across refreshes
         var openIds = {};
         host.querySelectorAll(".lb-row.open").forEach(function (n) { openIds[n.dataset.run] = 1; });
-        // Points go to each party's best run only: the first row of a party takes the next place.
+        // Points go to each party's best run only. One run per party: the rank is the place.
+        // Every run: only the first page can tell, where the first row of a party takes the next place.
         var seenParty = {}, place = 0;
         entries.forEach(function (e) {
           var key = (e.party || []).map(function (p) { return (p.uuid || "").toLowerCase(); }).sort().join(",");
           var pts = 0;
-          if (PTS[period] && !seenParty[key]) { seenParty[key] = 1; place++; if (place <= 10) pts = PTS[period] * (11 - place) / 10; }
+          if (PTS[period]) {
+            if (unique) { if (e.rank <= 10) pts = PTS[period] * (11 - e.rank) / 10; }
+            else if (page === 0 && !seenParty[key]) { seenParty[key] = 1; place++; if (place <= 10) pts = PTS[period] * (11 - place) / 10; }
+          }
           var r = row(e, pts);
           r.dataset.run = e.runId;
           if (openIds[e.runId]) { r.classList.add("open"); r.querySelector(".lb-main").setAttribute("aria-expanded", "true"); }
@@ -479,12 +499,39 @@
         go(date); // keeps the date when it is not in the future; the server picks the period containing it
       });
     });
+    function renderPager(total) {
+      var pages = total === null ? 1 : Math.max(1, Math.ceil(total / 10));
+      pager.hidden = pages < 2;
+      if (pages < 2) return;
+      pgInfo.textContent = "Page " + (page + 1) + " of " + pages;
+      pgPrev.disabled = page === 0;
+      pgNext.disabled = page + 1 >= pages;
+    }
+    function turn(dir) {
+      page = Math.max(0, page + dir);
+      syncUrl();
+      load(true);
+      var top = host.getBoundingClientRect().top + window.scrollY - 140;
+      if (window.scrollY > top) window.scrollTo({ top: top, behavior: "smooth" });
+    }
+    pgPrev.addEventListener("click", function () { if (!pgPrev.disabled) turn(-1); });
+    pgNext.addEventListener("click", function () { if (!pgNext.disabled) turn(1); });
+    uniqueBox.addEventListener("change", function () {
+      unique = uniqueBox.checked;
+      page = 0;
+      syncUrl();
+      load(true);
+    });
+
     prevBtn.addEventListener("click", function () { step(-1); });
     nextBtn.addEventListener("click", function () { if (!nextBtn.disabled) step(1); });
 
     var qp = new URLSearchParams(location.search);
     if (CATS.some(function (c) { return c.id === qp.get("period"); })) period = qp.get("period");
     date = qp.get("date");
+    unique = qp.get("all") !== "1";
+    uniqueBox.checked = unique;
+    page = Math.max(0, (parseInt(qp.get("page"), 10) || 1) - 1);
     normalizeDate();
     renderBar();
     showView(["power", "completions", "stats"].indexOf(qp.get("view")) >= 0 ? qp.get("view") : "runs");
