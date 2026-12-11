@@ -281,7 +281,10 @@
     return box;
   }
 
-  function row(e) {
+  // Power Ranking points per place (#1 gets all, #10 a tenth); lifetime gives none.
+  var PTS = { daily: 10, weekly: 100, monthly: 3000 };
+
+  function row(e, pts) {
     var r = el("div", "lb-row");
     // div, not button: the party names inside are links
     var main = el("div", "lb-main");
@@ -295,7 +298,13 @@
     main.appendChild(partyNode(e));
     var meta = el("span", "lb-meta");
     if (e.status === "UNVERIFIED") meta.appendChild(el("span", "lb-unv", "unverified"));
-    meta.appendChild(el("span", null, rel(e.endedAt)));
+    if (pts) {
+      var ps = el("span", "pr-stat");
+      ps.appendChild(el("b", null, "+" + pts.toLocaleString("en-US")));
+      ps.appendChild(document.createTextNode(" pts at the end"));
+      meta.appendChild(ps);
+    }
+    meta.appendChild(el("span", "lb-ago", rel(e.endedAt)));
     main.appendChild(meta);
     r.appendChild(main);
     r.appendChild(detailBlock(e));
@@ -348,6 +357,12 @@
       else if (v === "completions" && window.IQCompletions) window.IQCompletions.show();
       else if (v === "stats" && window.IQStats) window.IQStats.show();
     }
+    document.querySelectorAll("[data-goto]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var tab = document.querySelector('#lbViews .lb-view[data-view="' + b.dataset.goto + '"]');
+        if (tab) { tab.click(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      });
+    });
     viewTabs.forEach(function (t) {
       t.addEventListener("click", function () {
         if (t.dataset.view === view) return;
@@ -439,8 +454,13 @@
         // keep expanded rows open across refreshes
         var openIds = {};
         host.querySelectorAll(".lb-row.open").forEach(function (n) { openIds[n.dataset.run] = 1; });
+        // Points go to each party's best run only: the first row of a party takes the next place.
+        var seenParty = {}, place = 0;
         entries.forEach(function (e) {
-          var r = row(e);
+          var key = (e.party || []).map(function (p) { return (p.uuid || "").toLowerCase(); }).sort().join(",");
+          var pts = 0;
+          if (PTS[period] && !seenParty[key]) { seenParty[key] = 1; place++; if (place <= 10) pts = PTS[period] * (11 - place) / 10; }
+          var r = row(e, pts);
           r.dataset.run = e.runId;
           if (openIds[e.runId]) { r.classList.add("open"); r.querySelector(".lb-main").setAttribute("aria-expanded", "true"); }
           table.appendChild(r);

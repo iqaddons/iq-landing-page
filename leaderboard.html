@@ -25,7 +25,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=26" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=27" />
 </head>
 
 <body>
@@ -93,6 +93,7 @@
 
         <!-- Fastest Runs -->
         <div id="viewRuns" role="tabpanel">
+          <p class="lb-note">Competitive: the top 10 of every Daily, Weekly and Monthly earn <button type="button" class="lb-link" data-goto="power">Power Ranking</button> points.</p>
           <div class="lb-bar">
             <div class="feat-filters" id="lbTabs" role="tablist" aria-label="Leaderboard period">
               <button role="tab" class="feat-tab" data-period="daily" aria-selected="true">Daily</button>
@@ -111,16 +112,17 @@
           <div class="lb-foot" id="lbFoot"></div>
 
           <h3 class="how-title">Frequently Asked Questions</h3>
-          <div class="how">
-            <div class="card"><h4>How do I get on here?</h4><p>Play Kuudra (T5) with "Kuudra WR Leaderboard" from IQ enabled. Any run under 60 seconds gets sent by itself, no commands needed.</p></div>
-            <div class="card"><h4>Why isn't my run here yet?</h4><p>IQ checks every run to make sure it's real. That takes around 45 seconds after Kuudra dies.</p></div>
-            <div class="card"><h4>What does "unverified" mean?</h4><p>Only one person in the party had IQ. With 2 or more, the timers get compared and the run turns verified.</p></div>
-            <div class="card"><h4>What do I get for #1?</h4><p>An animated gradient name and a ⚡ in chat for everyone with IQ, plus a Discord role if you use /link. Rewards can take around 5 minutes to show up.</p></div>
+          <div class="how faq">
+            <details class="faq-item"><summary>How do I get on here?</summary><div class="faq-a"><p>Play Kuudra (T5) with "Kuudra WR Leaderboard" from IQ enabled. Any run under 60 seconds gets sent by itself, no commands needed.</p></div></details>
+            <details class="faq-item"><summary>Why isn't my run here yet?</summary><div class="faq-a"><p>IQ checks every run to make sure it's real. That takes around 45 seconds after Kuudra dies.</p></div></details>
+            <details class="faq-item"><summary>Do I get points for this?</summary><div class="faq-a"><p>Yes. When a Daily, Weekly or Monthly ends, the 10 fastest parties get Power Ranking points, shown next to each run. Each party counts once, with its best run.</p></div></details>
+            <details class="faq-item"><summary>What do I get for #1?</summary><div class="faq-a"><p>An animated gradient name and a ⚡ in chat for everyone with IQ, plus a Discord role if you use /link. Rewards can take around 5 minutes to show up.</p></div></details>
           </div>
         </div>
 
         <!-- Completions -->
         <div id="viewCompletions" role="tabpanel" hidden>
+          <p class="lb-note">Competitive: the top 10 of every Daily, Weekly and Monthly earn <button type="button" class="lb-link" data-goto="power">Power Ranking</button> points.</p>
           <div class="lb-bar">
             <div class="feat-filters" id="cpTabs" role="tablist" aria-label="Completions period">
               <button role="tab" class="feat-tab" data-period="daily" aria-selected="true">Daily</button>
@@ -138,9 +140,9 @@
           <div class="lb-foot" id="cpFoot"></div>
 
           <h3 class="how-title">Frequently Asked Questions</h3>
-          <div class="how">
-            <div class="card"><h4>What counts?</h4><p>Every Infernal you complete with IQ on, fast or slow. Only your own IQ counts you, so teammates need IQ to show up here too.</p></div>
-            <div class="card"><h4>Do I get anything?</h4><p>The top 10 of each Daily, Weekly and Monthly get Power Ranking points, same as the fastest runs. No nick color or icon for this one.</p></div>
+          <div class="how faq">
+            <details class="faq-item"><summary>What counts?</summary><div class="faq-a"><p>Every Infernal you complete with IQ on, fast or slow. Only your own IQ counts you, so teammates need IQ to show up here too.</p></div></details>
+            <details class="faq-item"><summary>Do I get anything?</summary><div class="faq-a"><p>The top 10 of each Daily, Weekly and Monthly get Power Ranking points, same as the fastest runs. No nick color or icon for this one.</p></div></details>
           </div>
         </div>
 
@@ -158,17 +160,18 @@
           <div class="lb-foot" id="prFoot"></div>
 
           <h3 class="how-title">Frequently Asked Questions</h3>
-          <div class="how">
-            <div class="card"><h4>How do I get points?</h4><p>Finish in the top 10 of a Daily, Weekly or Monthly, for fastest runs or for most completions. When it ends, you get points by place:</p>
+          <div class="how faq">
+            <details class="faq-item"><summary>How do I get points?</summary><div class="faq-a"><p>Finish in the top 10 of a Daily, Weekly or Monthly, for fastest runs or for most completions. When it ends, you get points by place:</p>
               <div class="pts-wrap"><table class="pts-table">
                 <tr><th></th><th>#1</th><th>#2</th><th>…</th><th>#10</th></tr>
                 <tr><td>Daily</td><td>10</td><td>9</td><td>…</td><td>1</td></tr>
                 <tr><td>Weekly</td><td>100</td><td>90</td><td>…</td><td>10</td></tr>
                 <tr><td>Monthly</td><td>3,000</td><td>2,700</td><td>…</td><td>300</td></tr>
-              </table></div></div>
-            <div class="card"><h4>What if I play with different parties?</h4><p>Each party counts once per category, with its best run. Top 10 with two parties? You get both.</p></div>
-            <div class="card"><h4>Do unverified runs count?</h4><p>No. Only runs where 2 or more people in the party had IQ give points.</p></div>
-            <div class="card"><h4>Do points ever reset?</h4><p>Never, there are no seasons. Lifetime gives no points. Same points? Sorted by name.</p></div>
+              </table></div></div></details>
+            <details class="faq-item"><summary>When do I get my points?</summary><div class="faq-a"><p>When the period ends: Daily at midnight Hypixel time (UTC-4), Weekly on Monday and Monthly on the 1st. They show up here within about 20 minutes. Lifetime gives no points.</p></div></details>
+            <details class="faq-item"><summary>Can one Daily give me points twice?</summary><div class="faq-a"><p>Yes. Fastest runs and completions are two separate top 10s, so making both gives you both.</p></div></details>
+            <details class="faq-item"><summary>What if I play with different parties?</summary><div class="faq-a"><p>Each party counts once per period, with its best run. Top 10 with two parties? You get both.</p></div></details>
+            <details class="faq-item"><summary>What are Wins and Top 10?</summary><div class="faq-a"><p>Wins is how many times you finished #1, Top 10 how many times you made a top 10. Same points? Sorted by name.</p></div></details>
           </div>
         </div>
 
@@ -195,11 +198,11 @@
           <div class="lb-foot" id="stFoot"></div>
 
           <h3 class="how-title">Frequently Asked Questions</h3>
-          <div class="how">
-            <div class="card"><h4>What is this?</h4><p>Stats from every Infernal you finish with IQ, fast or slow, since you started. They're just for fun: no points, no nick color.</p></div>
-            <div class="card"><h4>Why am I not on the list?</h4><p>The averages need 20 runs before you show up. Your profile shows your numbers from the first run.</p></div>
-            <div class="card"><h4>How are the averages counted?</h4><p>Your own IQ measures your run time, second supply, supply placement and first Rend pull. The best and worst 10% are left out, so one weird run doesn't change much.</p></div>
-            <div class="card"><h4>What about the streak?</h4><p>Days in a row you made a Daily top 10, for fastest runs or completions. The list shows your best streak and the one going now.</p></div>
+          <div class="how faq">
+            <details class="faq-item"><summary>What is this?</summary><div class="faq-a"><p>Stats from every Infernal you finish with IQ, fast or slow, since you started. They're just for fun: no points, no nick color.</p></div></details>
+            <details class="faq-item"><summary>Why am I not on the list?</summary><div class="faq-a"><p>The averages need 20 runs before you show up. Your profile shows your numbers from the first run.</p></div></details>
+            <details class="faq-item"><summary>How are the averages counted?</summary><div class="faq-a"><p>Your own IQ measures your run time, second supply, supply placement and first Rend pull. The best and worst 10% are left out, so one weird run doesn't change much.</p></div></details>
+            <details class="faq-item"><summary>What about the streak?</summary><div class="faq-a"><p>Days in a row you made a Daily top 10, for fastest runs or completions. The list shows your best streak and the one going now.</p></div></details>
           </div>
         </div>
       </div>
@@ -220,7 +223,7 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <script src="assets/js/leaderboard.js?v=9" defer></script>
+  <script src="assets/js/leaderboard.js?v=10" defer></script>
   <script src="assets/js/power-ranking.js?v=4" defer></script>
   <script src="assets/js/completions.js?v=1" defer></script>
   <script src="assets/js/stats.js?v=1" defer></script>

@@ -1563,3 +1563,22 @@ a.feat-row:hover .feat-go { text-decoration: underline; }
   .feat-row { grid-template-columns: 1fr; gap: 4px; }
   .feat-go { justify-self: start; }
 }
+
+/* Leaderboard FAQ (question only, click to open) and competitive note */
+.how.faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; margin-top: 18px; }
+.faq-item { border: 1px solid rgba(42, 36, 64, .85); border-radius: 12px; background: rgba(18, 16, 36, .45); }
+.faq-item[open] { border-color: rgba(139, 92, 255, .4); }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; font: 600 14.5px Inter, sans-serif; color: var(--text); }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; flex: none; font: 400 20px/1 Inter, sans-serif; color: var(--muted); transition: transform .15s ease; }
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item summary:hover { color: var(--primary2); }
+.faq-item summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 12px; }
+.faq-a { padding: 0 16px 14px; }
+.faq-a p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+@media (max-width: 720px) { .how.faq { grid-template-columns: 1fr; } }
+
+.lb-note { margin: 2px 0 12px; color: var(--muted); font-size: 13.5px; }
+.lb-link { padding: 0; border: 0; background: none; color: var(--primary2); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.lb-link:hover { color: var(--text); }
+.lb-ago { min-width: 64px; text-align: right; }
