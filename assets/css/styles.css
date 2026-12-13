@@ -1327,6 +1327,15 @@ a.dl-item:hover {
 .lb-view[aria-selected="true"] { color: #fff; background: rgba(139, 92, 255, .28); box-shadow: inset 0 0 0 1px rgba(139, 92, 255, .55); }
 .lb-view:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 #viewRuns[hidden], #viewPower[hidden] { display: none; }
+@media (max-width: 620px) {
+  .lb-views { display: flex; width: 100%; box-sizing: border-box; }
+  .lb-view { flex: 1 1 0; min-width: 0; padding: 9px 4px; font-size: 13px; line-height: 1.2; }
+}
+@media (max-width: 400px) {
+  .lb-view { font-size: 12px; padding: 8px 2px; }
+  #lbTabs, #cpTabs { width: 100%; box-sizing: border-box; }
+  #lbTabs .feat-tab, #cpTabs .feat-tab { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 13px; }
+}
 
 .lb-foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 14px; }
 
