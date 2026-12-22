@@ -6,7 +6,7 @@
   var API = (typeof window !== "undefined" && window.IQ_API) || "https://license.kuudra.net/api/v1/runs";
   var MOCK = new URLSearchParams(location.search).get("mock") === "1";
   var PAGE = 50;
-  var STATS = ["run", "pull", "supply", "place", "eaten", "second", "rpd", "top10"];
+  var STATS = ["run", "pull", "supply", "place", "eaten", "rpd", "second", "top10"];
   var TIMES = { run: 1, pull: 1, supply: 1, place: 1, eaten: 1, second: 1 };
   var COUNT_WORD = { run: ["run", "runs"], supply: ["run", "runs"], pull: ["pull", "pulls"], place: ["placement", "placements"], eaten: ["stun", "stuns"], rpd: ["run", "runs"] };
 
