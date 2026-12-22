@@ -27,9 +27,10 @@
     if (stat === "top10") return plural(v, ["time", "times"]);
     return plural(v, ["day", "days"]);
   }
-  /** The small text next to it: how many samples or total runs. */
+  /** The small text next to it: how many samples, second supplies or total runs. */
   function detailText(stat, r) {
-    if (stat === "top10" || stat === "second") return "";
+    if (stat === "top10") return "";
+    if (stat === "second") return plural(r.n, ["supply", "supplies"]);
     return plural(r.n, COUNT_WORD[stat]);
   }
 
