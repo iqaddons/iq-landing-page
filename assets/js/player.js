@@ -289,7 +289,7 @@
     card.appendChild(el("h3", "pf-h", "Stats"));
     if (!s) { card.appendChild(el("div", "lb-foot", "No stats yet.")); return card; }
     var fromParty = s.source === "party";
-    if (fromParty) card.appendChild(el("div", "lb-foot", "No IQ detected, stats from party members"));
+    if (fromParty) card.appendChild(el("div", "lb-foot", "No IQ, party stats don't count on leaderboards"));
     var ul = el("ul");
     function item(label, detail, value) {
       var li = el("li");
