@@ -71,7 +71,7 @@
       stats: {
         minRuns: 20, totalRuns: 412,
         run: { value: 61200, n: 412, rank: 4 }, pull: { value: 4310, n: 37, rank: null }, supply: null,
-        place: { value: 1620, n: 150, rank: 2 }, rpd: { value: 8.5, n: 412, rank: 7 },
+        place: { value: 1620, n: 150, rank: 2 }, eaten: { value: 4400, n: 37, rank: 3 }, rpd: { value: 8.5, n: 412, rank: 7 },
         top10: { value: 12, n: 12, rank: 5 }, streak: { value: 5, n: 2, rank: 1 }
       }
     };
@@ -276,6 +276,7 @@
     ["pull", "Avg Pull Time", ["pull", "pulls"]],
     ["supply", "Avg Supply Pickup", ["run", "runs"]],
     ["place", "Avg Supply Placement", ["placement", "placements"]],
+    ["eaten", "Avg Eaten", ["stun", "stuns"]],
     ["top10", "Top Leaderboards", null],
     ["streak", "Leaderboard Streak", null]
   ];

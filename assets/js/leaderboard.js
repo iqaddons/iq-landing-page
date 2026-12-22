@@ -180,7 +180,7 @@
       out.push({
         rank: i + 1, runId: 1000 + i, officialMs: ms, endedAt: base - (i + 1) * step,
         status: i % 4 === 3 ? "UNVERIFIED" : "VERIFIED", test: false, verifiedBy: i % 4 === 3 ? 1 : 3,
-        party: party, phasesMs: phasesMs,
+        party: party, phasesMs: phasesMs, stunner: i === 1 ? undefined : party[(i + 1) % 4],
         supplies: party.slice(0, 3).map(function (p, k) { return { uuid: k === 2 ? null : p.uuid, name: p.name, atMs: 4000 + k * 1200 }; }),
         fresh: party.slice(0, 2).map(function (p, k) { return { uuid: null, name: p.name, atMs: 9000 + k * 900, buildProgress: 61 + k * 4 }; })
       });
@@ -256,8 +256,15 @@
     box.appendChild(heading("Splits"));
     PHASES.forEach(function (ph) {
       var ms = p[ph[0]];
-      box.appendChild(line(colored(ph[1], MC.darkAqua), colored(": ", MC.darkGray), typeof ms === "number" && ms > 0
-        ? colored((ms / 1000).toFixed(2) + "s", tier(ms / 1000, PHASE_TH[ph[0]])) : dash()));
+      var l = line(colored(ph[1], MC.darkAqua), colored(": ", MC.darkGray), typeof ms === "number" && ms > 0
+        ? colored((ms / 1000).toFixed(2) + "s", tier(ms / 1000, PHASE_TH[ph[0]])) : dash());
+      // The stunner: who Kuudra ate. Unknown on runs sent by older IQ versions.
+      if (ph[0] === "EATEN" && e.stunner && e.stunner.name) {
+        l.appendChild(colored(" (", MC.darkGray));
+        l.appendChild(colored(e.stunner.name, MC.white));
+        l.appendChild(colored(")", MC.darkGray));
+      }
+      box.appendChild(l);
     });
 
     var sup = (e.supplies || []).slice().sort(function (a, b) { return a.atMs - b.atMs; });
