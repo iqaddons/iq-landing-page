@@ -1049,7 +1049,7 @@ a.dl-item:hover {
 
 .feat-filters {
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   gap: 6px;
   margin: 0 auto 22px;
   padding: 4px;
@@ -1341,6 +1341,10 @@ a.dl-item:hover {
 
 .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .lb-bar .feat-filters { margin: 0; }
+#stTabs { gap: 3px; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  #stTabs { flex-wrap: wrap; justify-content: flex-start; border-radius: 20px; }
+}
 .lb-hist { display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(42, 36, 64, .85); border-radius: 999px; padding: 4px; background: rgba(18, 16, 36, .55); }
 .lb-hist[hidden] { display: none; }
 .lb-hist button { width: 32px; height: 32px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; }

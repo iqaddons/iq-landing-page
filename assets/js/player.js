@@ -72,7 +72,7 @@
         minRuns: 20, totalRuns: 412,
         run: { value: 61200, n: 412, rank: 4 }, pull: { value: 4310, n: 37, rank: null }, supply: null,
         place: { value: 1620, n: 150, rank: 2 }, eaten: { value: 4400, n: 37, rank: 3 }, second: { value: 20400, n: 1, rank: 2 }, rpd: { value: 8.5, n: 412, rank: 7 },
-        top10: { value: 12, n: 12, rank: 5 }, streak: { value: 5, n: 2, rank: 1 }
+        top10: { value: 12, n: 12, rank: 5 }
       }
     };
   }
@@ -278,12 +278,11 @@
     ["place", "Avg Supply Placement", ["placement", "placements"]],
     ["eaten", "Avg Eaten", ["stun", "stuns"]],
     ["second", "Personal Best Second Supply", null],
-    ["top10", "Top Leaderboards", null],
-    ["streak", "Leaderboard Streak", null]
+    ["top10", "Top Leaderboards", null]
   ];
   function plural(n, w) { return fmtNum(n) + " " + (Number(n) === 1 ? w[0] : w[1]); }
 
-  /** Player stats card: total runs, the averages with how many samples each one has, top 10s and streak. */
+  /** Player stats card: total runs, the averages with how many samples each one has, and top 10s. */
   function statsCard(s) {
     var card = el("div", "card");
     card.appendChild(el("h3", "pf-h", "Stats"));
@@ -306,7 +305,7 @@
       if (!v) { item(d[1], fromParty && d[0] === "place" ? "needs IQ" : "", null); return; }
       var shown = d[2] || d[0] === "second" ? (v.value / 1000).toFixed(2) + "s"
         : d[0] === "top10" ? plural(v.value, ["time", "times"]) : plural(v.value, ["day", "days"]);
-      var detail = d[2] ? plural(v.n, d[2]) : d[0] === "streak" && v.n > 0 ? "now " + v.n : "";
+      var detail = d[2] ? plural(v.n, d[2]) : "";
       if (v.rank) detail += (detail ? " - " : "") + "#" + v.rank;
       var li = item(d[1], detail, shown);
       if (d[2]) li.title = "Average of " + plural(v.n, d[2]) + " tracked by IQ. The best and worst 10% are left out.";
