@@ -286,6 +286,8 @@
     var card = el("div", "card");
     card.appendChild(el("h3", "pf-h", "Stats"));
     if (!s) { card.appendChild(el("div", "lb-foot", "No stats yet.")); return card; }
+    var fromParty = s.source === "party";
+    if (fromParty) card.appendChild(el("div", "lb-foot", "No IQ detected, stats from party members"));
     var ul = el("ul");
     function item(label, detail, value) {
       var li = el("li");
@@ -299,7 +301,7 @@
     item("Total Runs", s.rpd ? s.rpd.value + " a day" : "", fmtNum(s.totalRuns));
     STAT_ROWS.forEach(function (d) {
       var v = s[d[0]];
-      if (!v) { item(d[1], "", null); return; }
+      if (!v) { item(d[1], fromParty && d[0] === "place" ? "needs IQ" : "", null); return; }
       var shown = d[2] ? (v.value / 1000).toFixed(2) + "s"
         : d[0] === "top10" ? plural(v.value, ["time", "times"]) : plural(v.value, ["day", "days"]);
       var detail = d[2] ? plural(v.n, d[2]) : d[0] === "streak" && v.n > 0 ? "now " + v.n : "";
