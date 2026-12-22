@@ -6,8 +6,8 @@
   var API = (typeof window !== "undefined" && window.IQ_API) || "https://license.kuudra.net/api/v1/runs";
   var MOCK = new URLSearchParams(location.search).get("mock") === "1";
   var PAGE = 50;
-  var STATS = ["run", "pull", "supply", "place", "eaten", "rpd", "top10", "streak"];
-  var TIMES = { run: 1, pull: 1, supply: 1, place: 1, eaten: 1 };
+  var STATS = ["run", "pull", "supply", "place", "eaten", "second", "rpd", "top10", "streak"];
+  var TIMES = { run: 1, pull: 1, supply: 1, place: 1, eaten: 1, second: 1 };
   var COUNT_WORD = { run: ["run", "runs"], supply: ["run", "runs"], pull: ["pull", "pulls"], place: ["placement", "placements"], eaten: ["stun", "stuns"], rpd: ["run", "runs"] };
 
   function el(tag, cls, text) {
@@ -29,7 +29,7 @@
   }
   /** The small text next to it: how many samples, total runs or the streak going now. */
   function detailText(stat, r) {
-    if (stat === "top10") return "";
+    if (stat === "top10" || stat === "second") return "";
     if (stat === "streak") return r.n > 0 ? "now " + fmtNum(r.n) : "";
     return plural(r.n, COUNT_WORD[stat]);
   }
@@ -41,7 +41,7 @@
     var total = 64;
     var rows = [];
     for (var i = offset; i < Math.min(total, offset + PAGE); i++) {
-      var base = { run: 58000 + i * 310, pull: 3900 + i * 40, supply: 17800 + i * 120, place: 1200 + i * 25, eaten: 4300 + i * 12, rpd: Math.round((14 - i * 0.2) * 100) / 100, top10: 40 - Math.floor(i / 2), streak: 12 - Math.floor(i / 6) }[stat];
+      var base = { run: 58000 + i * 310, pull: 3900 + i * 40, supply: 17800 + i * 120, place: 1200 + i * 25, eaten: 4300 + i * 12, second: 20120 + i * 90, rpd: Math.round((14 - i * 0.2) * 100) / 100, top10: 40 - Math.floor(i / 2), streak: 12 - Math.floor(i / 6) }[stat];
       rows.push({ rank: i + 1, uuid: ("0000000" + i).slice(-8) + "-0000-4000-8000-000000000000", name: MOCK_NAMES[i % MOCK_NAMES.length], value: base, n: stat === "streak" ? i % 3 : 420 - i * 5 });
     }
     return new Promise(function (resolve) {
@@ -127,8 +127,8 @@
         renderBar();
         var rows = data.rows || [];
         var unit = stat === "eaten" ? " stuns" : " runs";
-        var needs = stat === "top10" || stat === "streak" ? "" : "You show up here after " + (data.minRuns || 20) + unit + ".";
-        if (!rows.length) { state(needs ? "Nobody has " + (data.minRuns || 20) + unit + " yet - go play!" : "Nobody yet - make a Daily top 10!"); return; }
+        var needs = stat === "top10" || stat === "streak" || stat === "second" ? "" : "You show up here after " + (data.minRuns || 20) + unit + ".";
+        if (!rows.length) { state(needs ? "Nobody has " + (data.minRuns || 20) + unit + " yet - go play!" : stat === "second" ? "Nobody yet - go play!" : "Nobody yet - make a Daily top 10!"); return; }
         var table = el("div", "lb-table pr-top");
         rows.forEach(function (r) { table.appendChild(row(stat, r)); });
         host.replaceChildren(table);

@@ -71,7 +71,7 @@
       stats: {
         minRuns: 20, totalRuns: 412,
         run: { value: 61200, n: 412, rank: 4 }, pull: { value: 4310, n: 37, rank: null }, supply: null,
-        place: { value: 1620, n: 150, rank: 2 }, eaten: { value: 4400, n: 37, rank: 3 }, rpd: { value: 8.5, n: 412, rank: 7 },
+        place: { value: 1620, n: 150, rank: 2 }, eaten: { value: 4400, n: 37, rank: 3 }, second: { value: 20400, n: 1, rank: 2 }, rpd: { value: 8.5, n: 412, rank: 7 },
         top10: { value: 12, n: 12, rank: 5 }, streak: { value: 5, n: 2, rank: 1 }
       }
     };
@@ -277,6 +277,7 @@
     ["supply", "Avg Supply Pickup", ["run", "runs"]],
     ["place", "Avg Supply Placement", ["placement", "placements"]],
     ["eaten", "Avg Eaten", ["stun", "stuns"]],
+    ["second", "Personal Best Second Supply", null],
     ["top10", "Top Leaderboards", null],
     ["streak", "Leaderboard Streak", null]
   ];
@@ -303,7 +304,7 @@
     STAT_ROWS.forEach(function (d) {
       var v = s[d[0]];
       if (!v) { item(d[1], fromParty && d[0] === "place" ? "needs IQ" : "", null); return; }
-      var shown = d[2] ? (v.value / 1000).toFixed(2) + "s"
+      var shown = d[2] || d[0] === "second" ? (v.value / 1000).toFixed(2) + "s"
         : d[0] === "top10" ? plural(v.value, ["time", "times"]) : plural(v.value, ["day", "days"]);
       var detail = d[2] ? plural(v.n, d[2]) : d[0] === "streak" && v.n > 0 ? "now " + v.n : "";
       if (v.rank) detail += (detail ? " - " : "") + "#" + v.rank;
