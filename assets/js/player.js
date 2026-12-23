@@ -248,7 +248,7 @@
     group("Records");
     row("Personal Best", null, p.bestMs ? fmtTime(p.bestMs) : "none yet", p.bestMs ? { color: gameColor("run", p.bestMs) } : { cls: "none" });
     row("Best Second Supply", s.second ? plural(s.second.n, ["supply", "supplies"]) : null, s.second ? fmtTime(s.second.value) : "none yet", s.second ? { color: gameColor("supply", s.second.value), rank: s.second.rank } : { cls: "none" });
-    if (held.length) row("World Records", null, held.map(function (c) { return c.label; }).join(", "), { cls: "g" });
+    if (held.length) row("World Records", null, fmtNum(held.length), { cls: "g" }); // the header names them
 
     group("Stats");
     row("Total Runs", s.rpd ? s.rpd.value + " a day" : null, fmtNum(s.totalRuns));
