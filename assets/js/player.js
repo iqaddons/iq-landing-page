@@ -199,12 +199,12 @@
   function plural(n, w) { return fmtNum(n) + " " + (Number(n) === 1 ? w[0] : w[1]); }
 
   /* The colors the game gives each time: [up to this many seconds, color], the last one is for everything slower.
-     Same tiers as CustomSplitsWidget (run, eaten), RunsFormat.supplyTimeColor (supply) and
-     SupplyPlacementEfficiencyFeature (place). The game has no tiers for the pull: always green. */
+     Same tiers as CustomSplitsWidget (run, eaten, and the boss kill split for the pull), RunsFormat.supplyTimeColor (supply) and
+     SupplyPlacementEfficiencyFeature (place). */
   var TIERS = {
     run: [[49.99, "#FFFFFF"], [52.49, "#AA00AA"], [59.49, "#5555FF"], [65, "#55FF55"], [70, "#FFAA00"], [80, "#FF5555"], [Infinity, "#AA0000"]],
     supply: [[18.999, "#FFFFFF"], [19.999, "#AA00AA"], [22.599, "#5555FF"], [24.999, "#55FF55"], [27.999, "#00AA00"], [31.999, "#FFFF55"], [Infinity, "#FF5555"]],
-    pull: [[Infinity, "#55FF55"]],
+    pull: [[1.7, "#FFFFFF"], [2, "#AA00AA"], [2.3, "#5555FF"], [2.8, "#55FF55"], [3.3, "#FFAA00"], [4, "#FF5555"], [Infinity, "#AA0000"]],
     place: [[0.1, "#AA00AA"], [0.3, "#5555FF"], [0.5, "#55FF55"], [0.7, "#00AA00"], [1, "#FFFF55"], [Infinity, "#FF5555"]],
     eaten: [[4, "#FFFFFF"], [4.4, "#AA00AA"], [5, "#5555FF"], [5.5, "#55FF55"], [6, "#FFAA00"], [7, "#FF5555"], [Infinity, "#AA0000"]]
   };
