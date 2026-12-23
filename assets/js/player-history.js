@@ -289,6 +289,8 @@
         if (mine === token) layout(d);
       }).catch(function () {
         if (mine !== token || noHistory) return;
+        /* Nothing loaded yet: an unknown route has no CORS headers, so its 404 also lands here. */
+        if (!Object.keys(cache).length) { without(); return; }
         list = []; moveTo = null;
         plot.replaceChildren(el("p", "pb-none", "Couldn't load the history. Try again in a moment."));
         legend.replaceChildren(); detail.replaceChildren(); rows.replaceChildren();
