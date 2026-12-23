@@ -14,6 +14,7 @@
     { id: "lifetime", label: "Lifetime" }
   ];
   var STEVE = "https://mc-heads.net/avatar/MHF_Steve/128";
+  var NAME_RE = /^[A-Za-z0-9_]{2,16}$/;
   var UUID_RE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
   function el(tag, cls, text) {
@@ -85,7 +86,8 @@
         start: start, end: period === "monthly" ? Date.UTC(2026, 12 - i, 1) + OFF : start + days * DAY, runs: Math.round((34 + w * 26) * days), counted: old ? 0 : Math.round((34 + w * 26) * days),
         avgMs: old ? null : 61000 + i * 260 + Math.round(w * 1500), bestMs: 51800 + i * 170 + Math.round(w * 900), secondMs: 20400 + i * 20, secondAvg: old ? null : 22800,
         pullMs: 1720 + i * 5, pullAvg: old ? null : 2060 + i * 9 + Math.round(w * 90), eatenMs: i % 3 ? 4350 : null, eatenAvg: old || !(i % 3) ? null : 4600,
-        party: [{ uuid: MOCK_UUID, name: "YourAverageNon" }].concat(names), partyAvg: old ? null : 56900, players: old ? 0 : 25, parties: old ? 0 : 7, mates: old ? [] : names
+        party: [{ uuid: MOCK_UUID, name: "YourAverageNon" }].concat(names), partyAvg: old ? null : 56900, players: old ? 0 : 25, parties: old ? 0 : 7, mates: old ? [] : names,
+        secondCount: old ? 0 : 12 * days, pullCount: old ? 0 : 31 * days, eatenCount: old || !(i % 3) ? 0 : 1
       };
     };
     var entries = [];
@@ -268,6 +270,10 @@
 
   function render(root, p, held, pageUuid) {
     document.title = (p.name || "Player") + " - IQ Addons";
+    // A clean address to share: /profile/Name (404.html brings it back here)
+    if (!MOCK && NAME_RE.test(p.name || "")) {
+      try { history.replaceState(null, "", "/profile/" + p.name); } catch (err) { /* file:// etc. */ }
+    }
     root.replaceChildren();
     var noIq = !!p.stats && p.stats.source === "party";
 
@@ -294,10 +300,22 @@
   function init() {
     var root = document.getElementById("pfRoot");
     if (!root) return;
-    var uuid = QP.get("uuid");
-    if (!uuid || !UUID_RE.test(uuid)) { root.replaceChildren(stateBox("No runs yet", true)); return; }
-    uuid = uuid.toLowerCase();
+    var uuid = QP.get("uuid"), name = QP.get("name");
+    if (uuid && UUID_RE.test(uuid)) { load(root, uuid.toLowerCase()); return; }
+    if (!name || !NAME_RE.test(name)) { root.replaceChildren(stateBox("No runs yet", true)); return; }
+    api("/players?q=" + name).then(function (res) {
+      if (!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }).then(function (d) {
+      var hit = (d.players || []).filter(function (q) { return String(q.name).toLowerCase() === name.toLowerCase(); })[0];
+      if (hit) load(root, String(hit.uuid).toLowerCase());
+      else root.replaceChildren(stateBox("No runs yet", true));
+    }).catch(function () {
+      root.replaceChildren(stateBox("Couldn't load this profile. Try again in a moment.", false));
+    });
+  }
 
+  function load(root, uuid) {
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
     var recordsP = api("/records", ctl ? ctl.signal : undefined).then(function (res) {

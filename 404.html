@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0b12" />
+  <title>IQ Addons</title>
+  <script>
+    // GitHub Pages serves this page for every unknown address: /profile/Name opens that player's page
+    var m = /^\/profile\/([A-Za-z0-9_]{2,16})\/?$/.exec(location.pathname);
+    if (m) location.replace("/player.html?name=" + m[1]);
+  </script>
+  <link rel="icon" href="/assets/img/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/assets/css/styles.css?v=32" />
+</head>
+
+<body>
+  <main>
+    <section class="lb-page">
+      <div class="container" id="missing" hidden>
+        <div class="lb-state">Page not found. <a href="/">Back to the home page</a></div>
+      </div>
+    </section>
+  </main>
+  <script>if (!m) document.getElementById("missing").hidden = false;</script>
+</body>
+
+</html>

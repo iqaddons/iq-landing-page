@@ -1439,7 +1439,7 @@ a.dl-item:hover {
 .pb-legend .key { color: var(--muted); font-weight: 500; }
 .pb-legend .key::before { content: ""; display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; background: var(--primary); }
 .pb-legend .key.best::before { background: #1fae7a; }
-.pb-plot { height: 250px; margin: 0 18px 10px; }
+.pb-plot { height: 250px; margin: 0 18px 10px; overflow: hidden; }
 .pb-plot svg { display: block; cursor: pointer; }
 .hx-grid { stroke: var(--stroke); stroke-width: 1; }
 .hx-tick { fill: #8d87a8; font: 12px Inter, sans-serif; }

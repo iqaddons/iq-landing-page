@@ -198,16 +198,20 @@
         li.appendChild(value);
         list.appendChild(li);
       }
-      function both(name, best, avg) { row(name, time(best, C.good), c(" / ", C.dim), time(avg, C.text)); }
+      function both(name, best, avg, count, unit) {
+        var left = el("span", null, name);
+        if (avg && count) left.appendChild(el("small", null, num(count) + " " + unit[count === 1 ? 0 : 1]));
+        row(left, time(best, C.good), c(" / ", C.dim), time(avg, C.text));
+      }
       group("Runs");
       row("Total Runs", c(num(p.runs), C.text));
       if (p.empty) return box;
       row("Average Run Time", time(p.avgMs, C.text));
       row("Best Run", time(p.bestMs, C.good));
       group("Best / Average");
-      both("Second Supply", p.secondMs, p.secondAvg);
-      both("Pull", p.pullMs, p.pullAvg);
-      both("Eaten", p.eatenMs, p.eatenAvg);
+      both("Second Supply", p.secondMs, p.secondAvg, p.secondCount, ["supply", "supplies"]);
+      both("Pull", p.pullMs, p.pullAvg, p.pullCount, ["pull", "pulls"]);
+      both("Eaten", p.eatenMs, p.eatenAvg, p.eatenCount, ["stun", "stuns"]);
       var best = p.party && p.party.length, mates = p.mates.length;
       if (best || mates) group("Parties");
       if (mates) row("Played with", c(num(p.players) + (p.players === 1 ? " player" : " players"), C.text), c(" in ", C.dim), c(num(p.parties) + (p.parties === 1 ? " party" : " parties"), C.text));
