@@ -53,7 +53,7 @@
     var bubes = { uuid: mu(1), name: "Bubes" }, celone = { uuid: mu(2), name: "Celone" }, waru = { uuid: mu(3), name: "waru_y" };
     var bnrs = { uuid: mu(4), name: "bnrs" }, xar = { uuid: mu(5), name: "Xarxov" }, harry = { uuid: mu(6), name: "harrryyyyyy1" };
     return {
-      uuid: uuid, name: "YourAverageNon", rank: 1, points: 3210, wins: 4, top10: 12, bestMs: 56430,
+      uuid: uuid, name: "YourAverageNon", color: "b", rank: 1, points: 3210, wins: 4, top10: 12, bestMs: 56430,
       firstRunAt: dayMs(2026, 11, 12) + 5 * HOUR,
       pointsByCategory: { daily: 180, weekly: 630, monthly: 2400 },
       finishes: [
@@ -66,7 +66,7 @@
       ],
       partners: [
         { uuid: mu(1), name: "Bubes", runs: 11 }, { uuid: mu(2), name: "Celone", runs: 9 },
-        { uuid: mu(3), name: "waru_y", runs: 6 }, { uuid: mu(9), name: "<img src=x onerror=alert(1)>", runs: 2 }
+        { uuid: mu(3), name: "waru_y", runs: 6 }, { uuid: mu(4), name: "bnrs", runs: 4 }, { uuid: mu(9), name: "<img src=x onerror=alert(1)>", runs: 2 }
       ],
       stats: {
         minRuns: 20, totalRuns: 412,
@@ -75,6 +75,22 @@
         top10: { value: 12, n: 12, rank: 5 }
       }
     };
+  }
+  function mockHistory(path) {
+    var period = /period=(\w+)/.exec(path)[1], days = period === "daily" ? 1 : period === "weekly" ? 7 : 30;
+    var names = ["Bubes", "Celone", "waru_y"].map(function (n, i) { return { uuid: mu(i + 1), name: n, color: "ba6"[i], runs: 40 - i * 13 }; });
+    var one = function (i) {
+      var w = Math.sin(i * 1.7) * 0.5 + Math.sin(i * 0.6) * 0.5, start = period === "monthly" ? Date.UTC(2026, 11 - i, 1) + OFF : dayMs(2026, 12, period === "weekly" ? 21 : 23) - i * days * DAY, old = i > 22;
+      return {
+        start: start, end: period === "monthly" ? Date.UTC(2026, 12 - i, 1) + OFF : start + days * DAY, runs: Math.round((34 + w * 26) * days), counted: old ? 0 : Math.round((34 + w * 26) * days),
+        avgMs: old ? null : 61000 + i * 260 + Math.round(w * 1500), bestMs: 51800 + i * 170 + Math.round(w * 900), secondMs: 20400 + i * 20, secondAvg: old ? null : 22800,
+        pullMs: 1720 + i * 5, pullAvg: old ? null : 2060 + i * 9 + Math.round(w * 90), eatenMs: i % 3 ? 4350 : null, eatenAvg: old || !(i % 3) ? null : 4600,
+        party: [{ uuid: MOCK_UUID, name: "YourAverageNon" }].concat(names), partyAvg: old ? null : 56900, players: old ? 0 : 25, parties: old ? 0 : 7, mates: old ? [] : names
+      };
+    };
+    var entries = [];
+    for (var i = 1; i < (period === "daily" ? 29 : 6); i++) if (i !== 9) entries.push(one(i));
+    return { period: period, total: entries.length, offset: 0, current: one(0), entries: entries };
   }
   function mockFetch(path) {
     return new Promise(function (resolve) {
@@ -90,9 +106,12 @@
           });
           return res(200, { generatedAt: Date.now(), records: recs });
         }
+        if (path.indexOf("/history") === 0) return MOCK_EMPTY ? res(404, { error: "not found" }) : res(200, mockHistory(path));
         if (MOCK_EMPTY) return res(404, { error: "not found" });
         var m = /uuid=([^&]+)/.exec(path);
-        res(200, mockPlayer(m ? decodeURIComponent(m[1]) : MOCK_UUID));
+        var player = mockPlayer(m ? decodeURIComponent(m[1]) : MOCK_UUID);
+        if (QP.get("noiq") === "1") { player.stats.source = "party"; player.stats.place = null; }
+        res(200, player);
       }, 250);
     });
   }
@@ -111,7 +130,7 @@
 
   function avatar(uuid) {
     var img = el("img", "pf-ava");
-    img.width = 72; img.height = 72; img.alt = "";
+    img.width = 64; img.height = 64; img.alt = "";
     var fell = false;
     img.addEventListener("error", function () {
       if (fell) return;
@@ -135,19 +154,14 @@
     return box;
   }
 
-  function statCard(value, label, cls) {
-    var c = el("div", "card" + (cls ? " " + cls : ""));
-    c.appendChild(el("b", null, value));
-    c.appendChild(el("span", null, label));
-    return c;
-  }
+  function person(m) { return profileLink(m.uuid, m.name || "Unknown"); }
 
   function finishRow(f, uuid) {
     var civil = civilOf(f.periodStart);
     var completions = f.kind === "completions";
     var href = "leaderboard.html?" + (completions ? "view=completions&" : "") + "period=" + encodeURIComponent(f.category) + "&date=" + civil + mockQuery();
     var cat = CATS.filter(function (c) { return c.id === f.category; })[0];
-    var row = el("div", "lb-row hist-row");
+    var row = el("div", "pb-row hist-row");
     var h = el("div", "hist");
     h.appendChild(el("span", "cat", cat ? cat.label : f.category));
     var per = el("span", "per");
@@ -175,148 +189,90 @@
     return row;
   }
 
-  function render(root, p, held, pageUuid) {
-    document.title = (p.name || "Player") + " - IQ Addons";
-    root.replaceChildren();
-
-    var head = el("div", "pf-head");
-    head.appendChild(avatar(pageUuid));
-    var info = el("div");
-    info.appendChild(el("h1", "pf-name", p.name || "?"));
-    var first = p.firstRunAt ? " - first run " + dayLabel(civilOf(p.firstRunAt), true) : "";
-    info.appendChild(el("div", "pf-sub", (typeof p.rank === "number" ? "#" + p.rank + " in the Power Ranking" : "Unranked") + first));
-    if (held.length) {
-      var tags = el("div", "pf-tags");
-      held.forEach(function (c) { tags.appendChild(el("span", "pf-tag", "⚡ Current " + c.label + " WR Holder")); });
-      info.appendChild(tags);
-    }
-    head.appendChild(info);
-    root.appendChild(head);
-
-    var stats = el("div", "pf-stats");
-    stats.appendChild(statCard(fmtNum(p.points), "Points", "pts"));
-    stats.appendChild(statCard(fmtNum(p.wins), "Wins (#1 finishes)"));
-    stats.appendChild(statCard(fmtNum(p.top10), "Top 10 finishes"));
-    stats.appendChild(statCard(p.bestMs ? fmtTime(p.bestMs) : "-", "Personal best"));
-    root.appendChild(stats);
-
-    var split = el("div", "pf-split");
-    var left = el("div");
-    left.appendChild(el("h3", "pf-h", "Finishes"));
-    var filters = el("div", "feat-filters");
-    filters.setAttribute("role", "tablist");
-    filters.setAttribute("aria-label", "Finish category");
-    filters.style.marginBottom = "12px";
-    var table = el("div", "lb-table");
-    var finishes = p.finishes || [];
-    var tabs = [];
-    var filter = "all";
-
-    function draw() {
-      tabs.forEach(function (t) {
-        var on = t.dataset.f === filter;
-        t.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      var list = finishes.filter(function (f) { return filter === "all" || f.category === filter; });
-      if (!list.length) { table.replaceChildren(el("div", "lb-state", "No finishes in this category yet.")); return; }
-      table.replaceChildren.apply(table, list.map(function (f) { return finishRow(f, pageUuid); }));
-    }
-    [["all", "All"], ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]].forEach(function (d) {
-      var b = el("button", "feat-tab", d[1]);
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.dataset.f = d[0];
-      b.addEventListener("click", function () { filter = d[0]; draw(); });
-      tabs.push(b);
-      filters.appendChild(b);
-    });
-    left.appendChild(filters);
-    left.appendChild(table);
-    left.appendChild(el("div", "lb-foot", "Click a finish to open that day, week or month on the leaderboard."));
-    split.appendChild(left);
-
-    var side = el("div", "side");
-    side.appendChild(statsCard(p.stats));
-    var c1 = el("div", "card");
-    c1.appendChild(el("h3", "pf-h", "Points by category"));
-    var ul = el("ul");
-    var pc = p.pointsByCategory || {};
-    [["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]].forEach(function (d) {
-      var li = el("li");
-      li.appendChild(document.createTextNode(d[1] + " "));
-      li.appendChild(el("b", null, fmtNum(pc[d[0]])));
-      ul.appendChild(li);
-    });
-    c1.appendChild(ul);
-    side.appendChild(c1);
-
-    var c2 = el("div", "card");
-    c2.appendChild(el("h3", "pf-h", "Plays most with"));
-    var partners = p.partners || [];
-    if (partners.length) {
-      var ul2 = el("ul");
-      partners.forEach(function (q) {
-        var li = el("li");
-        li.appendChild(profileLink(q.uuid, q.name || "?"));
-        li.appendChild(el("span", null, q.runs + (q.runs === 1 ? " run" : " runs")));
-        ul2.appendChild(li);
-      });
-      c2.appendChild(ul2);
-    } else {
-      c2.appendChild(el("div", "lb-foot", "No regular teammates yet."));
-    }
-    side.appendChild(c2);
-    split.appendChild(side);
-    root.appendChild(split);
-    draw();
-  }
-
-  var STAT_ROWS = [
+  var AVERAGES = [
     ["run", "Avg Run Time", ["run", "runs"]],
     ["pull", "Avg Pull Time", ["pull", "pulls"]],
     ["supply", "Avg Supply Pickup", ["run", "runs"]],
     ["place", "Avg Supply Placement", ["placement", "placements"]],
-    ["eaten", "Avg Eaten", ["stun", "stuns"]],
-    ["second", "Personal Best Second Supply", null],
-    ["top10", "Top Leaderboards", null]
+    ["eaten", "Avg Eaten", ["stun", "stuns"]]
   ];
   function plural(n, w) { return fmtNum(n) + " " + (Number(n) === 1 ? w[0] : w[1]); }
 
-  /** Player stats card: total runs, the averages with how many samples each one has, and top 10s. */
-  function statsCard(s) {
-    var card = el("div", "card");
-    card.appendChild(el("h3", "pf-h", "Stats"));
-    if (!s) { card.appendChild(el("div", "lb-foot", "No stats yet.")); return card; }
-    var fromParty = s.source === "party";
-    if (fromParty) card.appendChild(el("div", "lb-foot", "No IQ, party stats don't count on leaderboards"));
-    var ul = el("ul");
-    function item(label, detail, value) {
-      var li = el("li");
-      var left = el("span", null, label);
-      if (detail) left.appendChild(el("small", "pf-stat-sub", detail));
+  /** The column with everything /iq profile shows, in four groups. */
+  function sideColumn(p, held) {
+    var box = el("div", "pb-side pb-cards"), s = p.stats || {}, noIq = s.source === "party", list;
+    function group(name) {
+      var g = el("section");
+      g.appendChild(el("h2", null, name));
+      list = el("ul");
+      g.appendChild(list);
+      box.appendChild(g);
+    }
+    /** label (detail) ... value #rank */
+    function row(label, detail, value, opts) {
+      var li = el("li"), left = el("span", null);
+      left.appendChild(typeof label === "string" ? document.createTextNode(label) : label);
+      if (detail) left.appendChild(el("small", null, detail));
       li.appendChild(left);
-      li.appendChild(value == null ? el("span", null, "no data yet") : el("b", null, value));
-      ul.appendChild(li);
+      li.appendChild(el("b", (opts && opts.cls) || null, value));
+      var rank = opts && opts.rank;
+      li.appendChild(el("i", rank === 1 ? "g" : null, rank ? "#" + rank : ""));
+      list.appendChild(li);
       return li;
     }
-    item("Total Runs", s.rpd ? s.rpd.value + " a day" : "", fmtNum(s.totalRuns));
-    STAT_ROWS.forEach(function (d) {
+    var pc = p.pointsByCategory || {}, ranked = typeof p.rank === "number" && p.points > 0;
+    group("Leaderboard");
+    row("Power Ranking", null, ranked ? plural(p.points, ["point", "points"]) : "no points yet", { rank: ranked ? p.rank : null, cls: ranked ? null : "none" });
+    row("Daily points", null, fmtNum(pc.daily));
+    row("Weekly points", null, fmtNum(pc.weekly));
+    row("Monthly points", null, fmtNum(pc.monthly));
+    row("#1 Wins", null, fmtNum(p.wins));
+    row("Top Leaderboards", null, plural(p.top10 || 0, ["time", "times"]), { rank: s.top10 && s.top10.rank });
+
+    group("Records");
+    row("Personal Best", null, p.bestMs ? fmtTime(p.bestMs) : "none yet", { cls: p.bestMs ? "t" : "none" });
+    row("Best Second Supply", s.second ? plural(s.second.n, ["supply", "supplies"]) : null, s.second ? fmtTime(s.second.value) : "none yet", { cls: s.second ? "t" : "none", rank: s.second && s.second.rank });
+    if (held.length) row("World Records", null, held.map(function (c) { return c.label; }).join(", "), { cls: "g" });
+
+    group("Stats");
+    row("Total Runs", s.rpd ? s.rpd.value + " a day" : null, fmtNum(s.totalRuns));
+    AVERAGES.forEach(function (d) {
       var v = s[d[0]];
-      if (!v) { item(d[1], fromParty && d[0] === "place" ? "needs IQ" : "", null); return; }
-      var shown = d[2] || d[0] === "second" ? (v.value / 1000).toFixed(2) + "s"
-        : d[0] === "top10" ? plural(v.value, ["time", "times"]) : plural(v.value, ["day", "days"]);
-      var detail = d[2] ? plural(v.n, d[2]) : d[0] === "second" ? plural(v.n, ["supply", "supplies"]) : "";
-      if (v.rank) detail += (detail ? " - " : "") + "#" + v.rank;
-      var li = item(d[1], detail, shown);
-      if (d[2]) li.title = "Average of " + plural(v.n, d[2]) + " tracked by IQ. The best and worst 10% are left out.";
+      if (!v) { row(d[1], null, noIq && d[0] === "place" ? "needs IQ" : "no data yet", { cls: "none" }); return; }
+      row(d[1], plural(v.n, d[2]), fmtTime(v.value), { rank: v.rank }).title = "Average of " + plural(v.n, d[2]) + " tracked by IQ. The best and worst 10% are left out.";
     });
-    card.appendChild(ul);
-    var more = el("a", null, "See the rankings");
-    more.href = "leaderboard.html?view=stats" + (MOCK ? "&mock=1" : "");
-    var f = el("div", "lb-foot");
-    f.appendChild(more);
-    card.appendChild(f);
-    return card;
+
+    var partners = p.partners || [];
+    if (partners.length) {
+      group("Plays most with");
+      partners.forEach(function (q) { row(person(q), null, plural(q.runs, ["run", "runs"])); });
+    }
+    return box;
+  }
+
+  function render(root, p, held, pageUuid) {
+    document.title = (p.name || "Player") + " - IQ Addons";
+    root.replaceChildren();
+    var noIq = !!p.stats && p.stats.source === "party";
+
+    var board = el("div", "pb"), head = el("div", "pb-head");
+    head.appendChild(avatar(pageUuid));
+    var info = el("div"), name = el("h1", null);
+    name.appendChild(document.createTextNode(p.name || "?"));
+    if (noIq) name.appendChild(el("span", "pb-noiq", "No IQ"));
+    held.forEach(function (c) { name.appendChild(el("span", "pb-held", "⚡ " + c.label + " WR Holder")); });
+    info.appendChild(name);
+    var sub = [];
+    if (p.firstRunAt) sub.push("Tracking since " + dayLabel(civilOf(p.firstRunAt), true));
+    if (noIq) sub.push("Tracked by party members who use IQ, party stats don't count on leaderboards");
+    info.appendChild(el("p", null, sub.join(". ")));
+    head.appendChild(info);
+    board.appendChild(head);
+    var main = el("div", "pb-main");
+    board.appendChild(main);
+    board.appendChild(sideColumn(p, held));
+    root.appendChild(board);
+    window.IQHistory.mount(main, pageUuid, (p.finishes || []).map(function (f) { return finishRow(f, pageUuid); }), { api: api, link: person });
   }
 
   function init() {
