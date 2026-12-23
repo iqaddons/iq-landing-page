@@ -125,8 +125,7 @@
       q.set("view", "power");
       if (kind !== "players") q.set("tab", kind);
       if (MOCK) q.set("mock", "1");
-      var s = q.toString();
-      try { history.replaceState(null, "", s ? "?" + s : location.pathname); } catch (err) { /* file:// etc. */ }
+      window.IQLinks.show(q);
     }
 
     function renderTabs() {
@@ -189,7 +188,7 @@
       show: function () {
         if (!started) {
           started = true;
-          if (new URLSearchParams(location.search).get("tab") === "parties") kind = "parties";
+          if (window.IQLinks.params().get("tab") === "parties") kind = "parties";
           renderTabs();
           load(true);
         }

@@ -409,7 +409,7 @@
       if (!unique) q.set("all", "1");
       if (page > 0) q.set("page", String(page + 1));
       if (MOCK) q.set("mock", "1");
-      try { history.replaceState(null, "", "?" + q.toString()); } catch (err) { /* file:// etc. */ }
+      window.IQLinks.show(q);
     }
 
     function renderBar() {
@@ -533,7 +533,7 @@
     prevBtn.addEventListener("click", function () { step(-1); });
     nextBtn.addEventListener("click", function () { if (!nextBtn.disabled) step(1); });
 
-    var qp = new URLSearchParams(location.search);
+    var qp = window.IQLinks.params();
     if (CATS.some(function (c) { return c.id === qp.get("period"); })) period = qp.get("period");
     date = qp.get("date");
     unique = qp.get("all") !== "1";

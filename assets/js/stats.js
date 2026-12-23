@@ -98,7 +98,7 @@
       q.set("stat", stat);
       if (page > 0) q.set("page", String(page + 1));
       if (MOCK) q.set("mock", "1");
-      try { history.replaceState(null, "", "?" + q.toString()); } catch (err) { /* file:// etc. */ }
+      window.IQLinks.show(q);
     }
     function renderBar() {
       tabs.forEach(function (t) {
@@ -158,7 +158,7 @@
       show: function () {
         if (!started) {
           started = true;
-          var qp = new URLSearchParams(location.search);
+          var qp = window.IQLinks.params();
           if (STATS.indexOf(qp.get("stat")) >= 0) stat = qp.get("stat");
           var p = parseInt(qp.get("page") || "1", 10);
           page = p > 1 && p < 10000 ? p - 1 : 0;

@@ -6,10 +6,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#0b0b12" />
   <title>IQ Addons</title>
+  <script src="/assets/js/links.js?v=1"></script>
   <script>
-    // GitHub Pages serves this page for every unknown address: /profile/Name opens that player's page
-    var m = /^\/profile\/([A-Za-z0-9_]{2,16})\/?$/.exec(location.pathname);
-    if (m) location.replace("/player.html?name=" + m[1]);
+    // GitHub Pages serves this page for every unknown address: /profile/Name and /leaderboard/... open their page
+    var to = IQLinks.target();
+    if (to) location.replace(to);
   </script>
   <link rel="icon" href="/assets/img/logo.png" type="image/png" />
   <link rel="stylesheet" href="/assets/css/styles.css?v=32" />
@@ -23,7 +24,7 @@
       </div>
     </section>
   </main>
-  <script>if (!m) document.getElementById("missing").hidden = false;</script>
+  <script>if (!to) document.getElementById("missing").hidden = false;</script>
 </body>
 
 </html>

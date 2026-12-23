@@ -90,7 +90,7 @@
       if (date) q.set("date", date);
       if (page > 0) q.set("cpage", String(page + 1));
       if (MOCK) q.set("mock", "1");
-      try { history.replaceState(null, "", "?" + q.toString()); } catch (err) { /* file:// etc. */ }
+      window.IQLinks.show(q);
     }
     function renderBar(closedNote) {
       tabs.forEach(function (t) {
@@ -170,7 +170,7 @@
       show: function () {
         if (!started) {
           started = true;
-          var qp = new URLSearchParams(location.search);
+          var qp = window.IQLinks.params();
           if (["daily", "weekly", "monthly"].indexOf(qp.get("period")) >= 0) period = qp.get("period");
           date = qp.get("date");
           page = Math.max(0, (parseInt(qp.get("cpage"), 10) || 1) - 1);
