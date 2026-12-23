@@ -198,6 +198,20 @@
   ];
   function plural(n, w) { return fmtNum(n) + " " + (Number(n) === 1 ? w[0] : w[1]); }
 
+  /* The colors the game gives each time: [up to this many seconds, color], the last one is for everything slower.
+     Same tiers as CustomSplitsWidget (run, eaten), RunsFormat.supplyTimeColor (supply) and
+     SupplyPlacementEfficiencyFeature (place). The game has no tiers for the pull: always green. */
+  var TIERS = {
+    run: [[49.99, "#FFFFFF"], [52.49, "#AA00AA"], [59.49, "#5555FF"], [65, "#55FF55"], [70, "#FFAA00"], [80, "#FF5555"], [Infinity, "#AA0000"]],
+    supply: [[18.999, "#FFFFFF"], [19.999, "#AA00AA"], [22.599, "#5555FF"], [24.999, "#55FF55"], [27.999, "#00AA00"], [31.999, "#FFFF55"], [Infinity, "#FF5555"]],
+    pull: [[Infinity, "#55FF55"]],
+    place: [[0.1, "#AA00AA"], [0.3, "#5555FF"], [0.5, "#55FF55"], [0.7, "#00AA00"], [1, "#FFFF55"], [Infinity, "#FF5555"]],
+    eaten: [[4, "#FFFFFF"], [4.4, "#AA00AA"], [5, "#5555FF"], [5.5, "#55FF55"], [6, "#FFAA00"], [7, "#FF5555"], [Infinity, "#AA0000"]]
+  };
+  function gameColor(kind, ms) {
+    return TIERS[kind].filter(function (t) { return ms / 1000 <= t[0]; })[0][1];
+  }
+
   /** The column with everything /iq profile shows, in four groups. */
   function sideColumn(p, held) {
     var box = el("div", "pb-side pb-cards"), s = p.stats || {}, noIq = s.source === "party", list;
@@ -214,7 +228,9 @@
       left.appendChild(typeof label === "string" ? document.createTextNode(label) : label);
       if (detail) left.appendChild(el("small", null, detail));
       li.appendChild(left);
-      li.appendChild(el("b", (opts && opts.cls) || null, value));
+      var b = el("b", (opts && opts.cls) || null, value);
+      if (opts && opts.color) b.style.color = opts.color;
+      li.appendChild(b);
       var rank = opts && opts.rank;
       li.appendChild(el("i", rank === 1 ? "g" : null, rank ? "#" + rank : ""));
       list.appendChild(li);
@@ -230,8 +246,8 @@
     row("Top Leaderboards", null, plural(p.top10 || 0, ["time", "times"]), { rank: s.top10 && s.top10.rank });
 
     group("Records");
-    row("Personal Best", null, p.bestMs ? fmtTime(p.bestMs) : "none yet", { cls: p.bestMs ? "t" : "none" });
-    row("Best Second Supply", s.second ? plural(s.second.n, ["supply", "supplies"]) : null, s.second ? fmtTime(s.second.value) : "none yet", { cls: s.second ? "t" : "none", rank: s.second && s.second.rank });
+    row("Personal Best", null, p.bestMs ? fmtTime(p.bestMs) : "none yet", p.bestMs ? { color: gameColor("run", p.bestMs) } : { cls: "none" });
+    row("Best Second Supply", s.second ? plural(s.second.n, ["supply", "supplies"]) : null, s.second ? fmtTime(s.second.value) : "none yet", s.second ? { color: gameColor("supply", s.second.value), rank: s.second.rank } : { cls: "none" });
     if (held.length) row("World Records", null, held.map(function (c) { return c.label; }).join(", "), { cls: "g" });
 
     group("Stats");
@@ -239,7 +255,7 @@
     AVERAGES.forEach(function (d) {
       var v = s[d[0]];
       if (!v) { row(d[1], null, noIq && d[0] === "place" ? "needs IQ" : "no data yet", { cls: "none" }); return; }
-      row(d[1], plural(v.n, d[2]), fmtTime(v.value), { rank: v.rank }).title = "Average of " + plural(v.n, d[2]) + " tracked by IQ. The best and worst 10% are left out.";
+      row(d[1], plural(v.n, d[2]), fmtTime(v.value), { rank: v.rank, color: gameColor(d[0], v.value) }).title = "Average of " + plural(v.n, d[2]) + " tracked by IQ. The best and worst 10% are left out.";
     });
 
     var partners = p.partners || [];
