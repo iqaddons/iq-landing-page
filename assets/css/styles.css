@@ -1613,10 +1613,12 @@ a.feat-row:hover .feat-go { text-decoration: underline; }
 @media (min-width: 900px) { .post-text.center p.one-line { max-width: none; white-space: nowrap; } }
 .post-text.center p.one-line + p.one-line { margin-top: -4px; }
 
-/* Player search (leaderboard page) */
+/* Player search (leaderboard and player pages) */
 .lb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.ps { position: relative; width: 240px; max-width: 100%; }
-.ps input { width: 100%; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(42, 36, 64, .85); background: rgba(18, 16, 36, .55); color: var(--text); font: 500 14px Inter, sans-serif; outline: none; }
+.ps { position: relative; width: 252px; max-width: 100%; }
+.ps input { display: block; box-sizing: border-box; width: 100%; height: 47px; padding: 0 14px 0 42px; border-radius: 14px; border: 1px solid rgba(42, 36, 64, .85); background: rgba(18, 16, 36, .55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a3c7' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16.5 16.5L21 21'/%3E%3C/svg%3E") 15px 50% / 17px no-repeat; color: var(--text); font: 500 14px Inter, sans-serif; outline: none; -webkit-appearance: none; appearance: none; transition: border-color .15s ease; }
+.ps input::-webkit-search-cancel-button { display: none; }
+.ps input:hover { border-color: rgba(139, 92, 255, .35); }
 .ps input::placeholder { color: var(--muted); }
 .ps input:focus { border-color: rgba(139, 92, 255, .55); }
 .ps-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; padding: 4px; border-radius: 12px; border: 1px solid rgba(42, 36, 64, .9); background: #141120; box-shadow: var(--shadow); }
@@ -1624,7 +1626,12 @@ a.feat-row:hover .feat-go { text-decoration: underline; }
 .ps-item:hover, .ps-item:focus { background: rgba(139, 92, 255, .12); outline: none; }
 .ps-item img { border-radius: 4px; image-rendering: pixelated; }
 .ps-none { padding: 10px; color: var(--muted); font-size: 13px; }
-@media (max-width: 560px) { .ps { width: 100%; } }
+@media (max-width: 560px) { .ps { width: 100%; } .lb-top { row-gap: 0; margin-bottom: 14px; } .lb-top .lb-views { margin-bottom: 10px; } }
+.pb-head .ps { flex: none; margin-left: auto; }
+.pb-head .ps input { height: 40px; padding-left: 38px; border-radius: 999px; background-position: 14px 50%; background-size: 16px; }
+.pb a.ps-item:hover, .pb a.ps-item:focus { color: var(--text); text-decoration: none; }
+.pf-empty .ps { margin: 16px auto 0; text-align: left; }
+@media (max-width: 760px) { .pb-head { flex-wrap: wrap; } .pb-head > div:not(.ps) { flex: 1; } .pb-head .ps { width: 100%; } }
 
 /* Supporter card (home) */
 .sup-card { max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 26px 28px; border-radius: 16px; border: 1px solid rgba(139, 92, 255, .35); background: rgba(20, 16, 34, .6); text-align: left; }

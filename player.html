@@ -26,7 +26,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=33" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=34" />
 </head>
 
 <body class="pf-page">
@@ -71,7 +71,14 @@
 
   <main>
     <section class="lb-page">
-      <div class="container" id="pfRoot" aria-live="polite"><div class="lb-state">Loading…</div></div>
+      <div class="container" id="pfRoot" aria-live="polite">
+        <div class="lb-state">Loading…</div>
+        <!-- player.js moves it into the profile header -->
+        <div class="ps" id="playerSearch" hidden>
+          <input type="search" id="psInput" placeholder="Search a player" autocomplete="off" spellcheck="false" maxlength="16" aria-label="Search a player" aria-controls="psList" aria-expanded="false">
+          <div class="ps-list" id="psList" role="listbox" hidden></div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -90,7 +97,8 @@
 
   <script src="assets/js/scripts.js?v=7" defer></script>
   <script src="assets/js/player-history.js?v=3" defer></script>
-  <script src="assets/js/player.js?v=18" defer></script>
+  <script src="assets/js/player-search.js?v=2" defer></script>
+  <script src="assets/js/player.js?v=19" defer></script>
 </body>
 
 </html>

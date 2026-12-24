@@ -17,6 +17,9 @@
   var NAME_RE = /^[A-Za-z0-9_]{2,16}$/;
   var UUID_RE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
+  var SEARCH = document.getElementById("playerSearch"); // player-search.js runs it
+  function searchBox() { SEARCH.hidden = false; return SEARCH; }
+
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -152,6 +155,7 @@
       a.href = "leaderboard.html" + (MOCK ? "?mock=1" : "");
       p.appendChild(a);
       box.appendChild(p);
+      box.appendChild(searchBox());
     }
     return box;
   }
@@ -313,6 +317,7 @@
     if (p.views > 0) line.appendChild(viewCount(p.views));
     info.appendChild(line);
     head.appendChild(info);
+    head.appendChild(searchBox());
     board.appendChild(head);
     var main = el("div", "pb-main");
     board.appendChild(main);
