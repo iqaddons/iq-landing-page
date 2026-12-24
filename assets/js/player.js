@@ -55,7 +55,7 @@
     var bnrs = { uuid: mu(4), name: "bnrs" }, xar = { uuid: mu(5), name: "Xarxov" }, harry = { uuid: mu(6), name: "harrryyyyyy1" };
     return {
       uuid: uuid, name: "YourAverageNon", color: "b", rank: 1, points: 3210, wins: 4, top10: 12, bestMs: 56430,
-      firstRunAt: dayMs(2026, 11, 12) + 5 * HOUR,
+      views: 1284, firstRunAt: dayMs(2026, 11, 12) + 5 * HOUR,
       pointsByCategory: { daily: 180, weekly: 630, monthly: 2400 },
       finishes: [
         { category: "daily", periodStart: dayMs(2026, 12, 5), place: 1, ms: 56430, runId: "r1", points: 10, members: [{ uuid: uuid, name: "YourAverageNon" }, bubes, celone, waru] },
@@ -268,6 +268,28 @@
     return box;
   }
 
+  function viewCount(n) {
+    var box = el("span", "pb-views"), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"].forEach(function (d) {
+      svg.appendChild(document.createElementNS(svg.namespaceURI, "path")).setAttribute("d", d);
+    });
+    box.appendChild(svg);
+    box.appendChild(document.createTextNode(plural(n, ["view", "views"])));
+    return box;
+  }
+
+  /** "&view=1" once a day per player and browser, so F5 is not a new view. */
+  function viewMark(uuid) {
+    var key = "iq-view-" + uuid, now = Date.now();
+    try {
+      if (now - Number(localStorage.getItem(key)) < DAY) return "";
+      localStorage.setItem(key, String(now));
+    } catch (err) { /* storage off: the server still tells visitors apart */ }
+    return "&view=1";
+  }
+
   function render(root, p, held, pageUuid) {
     document.title = (p.name || "Player") + " - IQ Addons";
     // A clean address to share: /profile/Name (404.html brings it back here)
@@ -287,7 +309,9 @@
     var sub = [];
     if (p.firstRunAt) sub.push("Tracking since " + dayLabel(civilOf(p.firstRunAt), true));
     if (noIq) sub.push("Tracked by party members who use IQ, party stats don't count on leaderboards");
-    info.appendChild(el("p", null, sub.join(". ")));
+    var line = el("p", null, sub.join(". "));
+    if (p.views > 0) line.appendChild(viewCount(p.views));
+    info.appendChild(line);
     head.appendChild(info);
     board.appendChild(head);
     var main = el("div", "pb-main");
@@ -322,7 +346,7 @@
       return res.ok ? res.json() : null;
     }).then(function (d) { return d && d.records ? d.records : null; }).catch(function () { return null; }).then(function (v) { clearTimeout(timer); return v; });
 
-    api("/player?uuid=" + encodeURIComponent(uuid)).then(function (res) {
+    api("/player?uuid=" + encodeURIComponent(uuid) + viewMark(uuid)).then(function (res) {
       if (res.status === 404 || res.status === 400) { root.replaceChildren(stateBox("No runs yet", true)); return null; }
       if (res.status === 503) { root.replaceChildren(stateBox("Player profiles open soon.", false)); return null; }
       if (!res.ok) throw new Error("http " + res.status);
