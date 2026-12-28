@@ -52,7 +52,7 @@
     return tier(s, [50.0, 52.49, 59.49, 65.0, 70.0, 80.0]);
   }
   function supplyColor(ms) {
-    if (ms < 19000) return MC.white;
+    if (ms < 18700) return MC.white;
     if (ms < 20000) return MC.darkPurple;
     if (ms < 22600) return MC.blue;
     if (ms < 25000) return MC.green;
