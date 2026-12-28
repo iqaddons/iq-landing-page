@@ -1689,6 +1689,7 @@ a.feat-row:hover .feat-go { text-decoration: underline; }
 .lb-recap { margin: 15px auto 0 8px; color: var(--primary2); font: 600 14px Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .lb-recap:hover { color: var(--text); }
 .rc-logo { flex: none; width: 60px; height: 60px; }
+.pb-head .rc-note { margin-top: 0; color: #8d87a8; font-size: 12.5px; }
 .rc-month { margin-left: auto; padding: 11px 38px 11px 18px; border: 1px solid var(--stroke); border-radius: 999px; color: var(--text); font: 600 14px Inter, sans-serif; cursor: pointer; appearance: none; background: rgba(11, 11, 18, .55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23b8b2d3' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center; }
 .rc-month:hover, .rc-month:focus-visible { border-color: rgba(139, 92, 255, .55); outline: 0; }
 .rc-month option { background: #120e22; }

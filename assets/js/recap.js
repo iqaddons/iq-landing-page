@@ -190,8 +190,8 @@
     head.appendChild(logo);
     info.appendChild(el("h1", null, "Monthly Recap"));
     line.appendChild(el("span", null, r ? day(r.from) + " to " + day(d.current ? now : d.end - 1, true) + (d.current ? " (today)" : "") : monthName(d.start)));
-    line.appendChild(el("span", null, "Only Infernal (Tier 5) Kuudra runs are tracked"));
     info.appendChild(line);
+    info.appendChild(el("p", "rc-note", "Only Infernal (Tier 5) Kuudra runs are tracked"));
     head.appendChild(info);
     var pick = el("select", "rc-month");
     pick.setAttribute("aria-label", "Month");
