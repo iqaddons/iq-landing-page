@@ -5,16 +5,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#0b0b12" />
-  <title>Recap - IQ Addons</title>
+  <title>Monthly Recap - IQ Addons</title>
   <meta name="description"
-    content="Everything IQ Addons tracked in Infernal Kuudra each month and week: runs, players, parties and the best averages." />
+    content="Everything IQ Addons tracked in Infernal Kuudra each month: runs, players, parties and the best averages." />
   <link rel="canonical" href="https://www.kuudra.net/recap" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="IQ Addons" />
   <meta property="og:url" content="https://www.kuudra.net/recap" />
-  <meta property="og:title" content="Recap - IQ Addons" />
-  <meta property="og:description" content="Everything IQ Addons tracked in Infernal Kuudra each month and week." />
+  <meta property="og:title" content="Monthly Recap - IQ Addons" />
+  <meta property="og:description" content="Everything IQ Addons tracked in Infernal Kuudra each month." />
   <meta property="og:image" content="https://www.kuudra.net/assets/img/og-image.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
@@ -25,10 +25,10 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=35" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=36" />
 </head>
 
-<body>
+<body class="pf-page">
   <!-- NAV -->
   <header class="nav">
     <div class="container">
@@ -69,24 +69,8 @@
   </header>
 
   <main>
-    <section class="lb-page rc-page">
-      <div class="container">
-        <h1 class="rc-title" id="rcTitle">Recap</h1>
-        <p class="lb-note">Only <b>Infernal (Tier 5)</b> runs are tracked, from everyone with IQ and their parties. The all-time records are on the <a class="lb-link" href="leaderboard.html">leaderboard</a>.</p>
-        <div class="lb-bar">
-          <div class="feat-filters" id="rcTabs" role="tablist" aria-label="Recap period">
-            <button role="tab" class="feat-tab" data-period="monthly" aria-selected="true">Monthly</button>
-            <button role="tab" class="feat-tab" data-period="weekly" aria-selected="false" tabindex="-1">Weekly</button>
-          </div>
-          <div class="lb-hist">
-            <button type="button" id="rcPrev" aria-label="Older" disabled>&#9664;&#xFE0E;</button>
-            <div class="lb-when" id="rcWhen" aria-live="polite"></div>
-            <button type="button" id="rcNext" aria-label="Newer" disabled>&#9654;&#xFE0E;</button>
-          </div>
-        </div>
-        <p class="rc-partial" id="rcNote" hidden></p>
-        <div id="rcBody" aria-live="polite"><div class="lb-state">Loading…</div></div>
-      </div>
+    <section class="lb-page">
+      <div class="container" id="pfRoot" aria-live="polite"><div class="lb-state">Loading…</div></div>
     </section>
   </main>
 
@@ -104,7 +88,7 @@
   </footer>
 
   <script src="assets/js/scripts.js?v=7" defer></script>
-  <script src="assets/js/recap.js?v=1" defer></script>
+  <script src="assets/js/recap.js?v=2" defer></script>
 </body>
 
 </html>
